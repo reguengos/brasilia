@@ -76,7 +76,7 @@ Historical events fire in their year: the founding of Tenochtitlan (1325), the T
 
 ### The map
 
-The Americas from southern Canada to Tierra del Fuego, in a projection centred on 80°W: the Great Plains and Eastern Woodlands, Mesoamerica, the Caribbean, the Andes, Amazonia, the Brazilian coast, the Pampas and Patagonia. Islands include the Greater and Lesser Antilles, the Bahamas, Newfoundland, the Galápagos, Rapa Nui and the Falklands.
+The Americas from southern Canada to Antarctica, in a projection centred on 80°W: the Great Plains and Eastern Woodlands, Mesoamerica, the Caribbean, the Andes, Amazonia, the Brazilian coast, the Pampas, Patagonia and the Antarctic Peninsula. Islands include the Greater and Lesser Antilles, the Bahamas, Bermuda, Newfoundland, Sable Island, Long Island, Fernando de Noronha, Trindade, the Falklands (Malvinas), South Georgia, the Galápagos and Rapa Nui. The Antarctic ice and the edge of the Old World in the north-east corner cannot be entered.
 
 ### Development
 
@@ -160,7 +160,7 @@ Os acontecimentos históricos dão-se no seu ano: a fundação de Tenochtitlan (
 
 ### O mapa
 
-As Américas do sul do Canadá à Terra do Fogo, numa projeção centrada em 80°O: as Grandes Planícies e os Bosques do Leste, a Mesoamérica, as Caraíbas, os Andes, a Amazónia, a costa do Brasil, as Pampas e a Patagónia. Ilhas: as Grandes e Pequenas Antilhas, as Baamas, a Terra Nova, as Galápagos, Rapa Nui e as Malvinas.
+As Américas do sul do Canadá à Antártida, numa projeção centrada em 80°O: as Grandes Planícies e os Bosques do Leste, a Mesoamérica, as Caraíbas, os Andes, a Amazónia, a costa do Brasil, as Pampas, a Patagónia e a Península Antártica. Ilhas: as Grandes e Pequenas Antilhas, as Baamas, as Bermudas, a Terra Nova, a Ilha Sable, Long Island, Fernando de Noronha, a Trindade, as Malvinas, a Geórgia do Sul, as Galápagos e Rapa Nui. O gelo antártico e a orla do Velho Mundo, no canto nordeste, não se podem atravessar.
 
 ### Desenvolvimento
 

@@ -258,7 +258,7 @@ html[lang=en] [data-l=pt],html[lang=pt] [data-l=en]{display:none!important}
 {
 'use strict';
 const $=s=>document.querySelector(s);
-const SQ3=Math.sqrt(3),LONC=-80,XMIN=-35.2,LAT1=52.6,S=0.42,COLS=111,ROWS=173,N=COLS*ROWS;
+const SQ3=Math.sqrt(3),LONC=-80,XMIN=-35.2,LAT1=52.6,S=0.42,COLS=119,ROWS=205,N=COLS*ROWS;
 let sd=4090211;const srnd=()=>(sd=sd*16807%2147483647)/2147483647;
 const R=Math.random;
 const P=s=>s.trim().split(/\s+/).map(p=>p.split(',').map(Number));
@@ -279,7 +279,18 @@ const ISL=[
  "-61.9,10.85 -60.9,10.85 -61,10.05 -61.95,10.1",
  "-50,-0.05 -49,-0.1 -48.4,-0.35 -48.45,-0.95 -48.85,-1.25 -49.6,-1.75 -50.5,-1.75 -50.85,-1.1 -50.65,-0.4",
  "-68.6,-52.65 -67.3,-53.5 -66,-54.3 -65.2,-54.65 -66.5,-55.05 -68.6,-55 -70.3,-55.1 -72,-54.6 -73.5,-53.6 -72.6,-53.4 -71.6,-54.1 -70.3,-53.7 -69.6,-53.3",
- "-74.2,-41.8 -73.5,-41.8 -73.4,-43.4 -74.4,-43.3"
+ "-74.2,-41.8 -73.5,-41.8 -73.4,-43.4 -74.4,-43.3",
+ "-61.4,-51.1 -60.4,-51.2 -59.5,-51.3 -58.5,-51.25 -57.7,-51.55 -58.2,-51.95 -59,-52.25 -59.9,-52.15 -60.8,-52.05 -61.3,-51.7",
+ "-74,40.6 -72.9,40.75 -71.9,41.05 -72.6,41.05 -73.7,40.95",
+ "-38.2,-54 -37.3,-53.95 -36.2,-54.25 -35.8,-54.75 -36.6,-54.6 -37.6,-54.35"
+].map(P);
+/* barriers: tiles inside are neither land nor sea, and nothing can enter them */
+const ICEP=P("-220,-74 -150,-75.5 -120,-74 -100,-73.2 -88,-72.8 -78,-73.2 -74,-72.6 -71.5,-71.2 -68.4,-70.4 -67.6,-68.6 -66.2,-66.9 -64.2,-65.6 -62.6,-64.6 -60.6,-63.6 -57.2,-63.25 -56.6,-63.6 -58.4,-64.4 -60.4,-65.4 -61.4,-66.9 -62.6,-68.8 -61.4,-71 -60,-73.2 -50,-77 -35,-77.6 -28,-75.6 -18,-73.6 -10,-71.6 0,-70.3 10,-70 20,-70 30,-69.6 45,-68 60,-67.3 80,-66.8 130,-66.3 160,-69 175,-72 230,-76 230,-90 -220,-90");
+const OLDP=[
+ "15,60 8,60 8,54 7,53.5 4.5,52.5 3.5,51.4 1.6,50.9 1.6,50.2 0,49.7 -1.2,49.4 -1.6,49.7 -1.9,48.7 -3,48.8 -4.7,48.5 -4.4,47.9 -3.1,47.5 -2.2,47.1 -1.2,46 -1.2,44.5 -1.6,43.4 -3.8,43.45 -6,43.6 -8,43.7 -9.3,43.1 -8.9,42.2 -8.8,41.2 -9,40.2 -9.5,38.8 -8.9,38.5 -8.8,37.95 -9,37 -8,37 -7.4,37.2 -6.3,36.8 -5.6,36 -5,36.2 -4,36.7 -2,36.7 0,38.5 0,40 3,42 3,43.3 5,43.3 15,44",
+ "-5.9,35.8 -6.3,35 -6.9,34 -8.5,33.3 -9.3,32.5 -9.8,31.4 -9.6,30.4 -10,29.4 -11.5,28.3 -13,27.7 -14.5,26.1 -16,24 -17,21.5 -16.2,19.5 -16.5,16.5 -17.4,14.7 -16.8,13 -16.7,12 -15,10.5 -13.3,9 -12,7.5 -10,6 -7.5,4.4 -5,5 -2,4.8 0,5.6 2,6.3 10,4 10,36 -5.3,36",
+ "-10.3,51.6 -9.6,51.5 -8,51.75 -6.4,52.2 -6,53 -6.1,54 -5.5,54.6 -6.2,55.3 -7.3,55.4 -8.3,55.1 -8.6,54.6 -10,54.3 -9.9,53.5 -10.2,53.3 -9.3,52.6 -9.9,52.1 -10.4,51.9",
+ "-5.7,50.05 -4.2,50.35 -3.4,50.6 -2,50.6 0,50.75 1.4,51.15 1.6,52.5 1.7,52.8 0.3,53 0,53.6 -0.5,54.5 -1.6,55.6 -2,56 -6,56 -5.5,55.3 -4.8,54.8 -3.4,54.9 -3,54.3 -3.1,53.3 -4.6,53.3 -4.7,52.8 -4.1,52.3 -5.3,51.8 -4.2,51.6 -3,51.4 -4.1,51.2 -5.1,51.05"
 ].map(P);
 const LANDP=[AM,...ISL];
 /* lakes cut out of the land: they become coastal waters */
@@ -295,7 +306,7 @@ const LAKES=[
  "-71.85,10.8 -71.45,10.85 -71,10 -71.3,9.1 -71.95,9.2 -72.05,10"
 ].map(P);
 /* small islands: the tile nearest each point becomes land */
-const ISLETS=P("-77.35,25.05 -77.9,24.5 -77.1,26.5 -78.5,26.6 -76.2,24.3 -75.2,23.4 -74.5,24.05 -73.6,21.1 -71.8,21.8 -82.8,21.7 -81.25,19.3 -64.75,18.35 -63.05,18.2 -62.75,17.3 -61.8,17.1 -61.55,16.25 -61.35,15.4 -61,14.65 -60.98,13.9 -61.2,13.25 -61.7,12.1 -59.55,13.15 -60.7,11.25 -69.97,12.5 -68.95,12.15 -63.9,11 -86.9,20.4 -64.75,32.3 -91.15,-0.75 -90.35,-0.65 -89.5,-0.85 -78.85,-33.6 -109.35,-27.12 -59,-51.75 -60,-51.75 -58.4,-51.4 -63.4,49.45 -62.2,49.4 -63.6,46.4 -62.6,46.3 -64.3,-54.8");
+const ISLETS=P("-77.35,25.05 -77.9,24.5 -77.1,26.5 -78.5,26.6 -76.2,24.3 -75.2,23.4 -74.5,24.05 -73.6,21.1 -71.8,21.8 -82.8,21.7 -81.25,19.3 -64.75,18.35 -63.05,18.2 -62.75,17.3 -61.8,17.1 -61.55,16.25 -61.35,15.4 -61,14.65 -60.98,13.9 -61.2,13.25 -61.7,12.1 -59.55,13.15 -60.7,11.25 -69.97,12.5 -68.95,12.15 -63.9,11 -86.9,20.4 -64.75,32.3 -91.15,-0.75 -90.35,-0.65 -89.5,-0.85 -78.85,-33.6 -109.35,-27.12 -59,-51.75 -60,-51.75 -58.4,-51.4 -63.4,49.45 -62.2,49.4 -63.6,46.4 -62.6,46.3 -64.3,-54.8 -32.42,-3.85 -33.8,-3.87 -29.35,0.92 -29.3,-20.5 -38.7,-17.96 -60,43.95 -56.3,46.9 -70.3,41.3 -81.4,24.7 -81.7,12.55 -81.37,13.35 -86.5,16.35 -58.5,-62.1 -60.2,-62.7 -45.5,-60.7 -26.4,-57.8 -26.3,-59.4");
 const MTN=[
  {p:"-128,53.5 -125.5,51 -123.2,49.6"},{p:"-121.4,49.5 -121.6,47 -121.9,44.5 -122.2,42"},{p:"-122,40.6 -120.5,38.8 -118.8,36.6 -118.2,35.4"},
  {p:"-117,52.5 -115,50 -113.5,48.2 -112.8,46.5 -110.8,45 -110.2,43.5 -109.2,42.3"},{p:"-107.5,41 -106.2,39.6 -106,38 -105.6,36.3"},{p:"-111.7,42 -111.6,40.2 -111.9,39"},
@@ -317,18 +328,18 @@ function segD(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?(
 const NG=[];for(let i=0;i<900;i++)NG.push(srnd());
 function noise(c,r){const x=c/4,y=r/4,x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0,g=(a,b)=>NG[(b%30)*30+(a%30)],sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);return(g(x0,y0)*(1-sx)+g(x0+1,y0)*sx)*(1-sy)+(g(x0,y0+1)*(1-sx)+g(x0+1,y0+1)*sx)*sy}
 
-const DEEP=0,COAST=1,GRASS=2,PLAINS=3,FOREST=4,HILLS=5,MOUNT=6,DESERT=7;
+const DEEP=0,COAST=1,GRASS=2,PLAINS=3,FOREST=4,HILLS=5,MOUNT=6,DESERT=7,ICE=8,OLDW=9;
 let LANG='pt';try{const l=localStorage.getItem('brasilia-lang');LANG=l==='en'||l==='pt'?l:(typeof navigator!=='undefined'&&navigator.language&&!/^pt/i.test(navigator.language))?'en':'pt'}catch(e){}
 const L=(pt,en)=>LANG==='en'?en:pt;
 const bi=(o,k,en)=>{const pt=o[k];Object.defineProperty(o,k,{get:()=>LANG==='en'?en:pt,enumerable:true,configurable:true})};
 function both(fn){const o=LANG;try{LANG='pt';const pt=fn();LANG='en';const en=fn();return{pt,en}}finally{LANG=o}}
 const tx=m=>m==null?'':typeof m==='string'?m:(m[LANG]||m.pt||'');
-const TERN=['Mar alto','Águas costeiras','Prado','Planície','Floresta','Colinas','Montanha','Deserto'];
-['Open sea','Coastal waters','Grassland','Plains','Forest','Hills','Mountains','Desert'].forEach((e,i)=>bi(TERN,i,e));
-const YLD=[[0,0,0],[1,0,2],[2,0,1],[1,1,1],[1,2,0],[1,2,0],[0,1,0],[0,1,0]];
-const MOVC=[99,1,1,1,2,2,3,1];
-const DEFM=[1,.6,1,1,1.25,1.5,2,1];
-const TCOL=['#173f5c','#2a6a8a','#8fa653','#c3ab66','#3f6a33','#a38a58','#867868','#ddc38b'];
+const TERN=['Mar alto','Águas costeiras','Prado','Planície','Floresta','Colinas','Montanha','Deserto','Gelo antártico','Velho Mundo'];
+['Open sea','Coastal waters','Grassland','Plains','Forest','Hills','Mountains','Desert','Antarctic ice','Old World'].forEach((e,i)=>bi(TERN,i,e));
+const YLD=[[0,0,0],[1,0,2],[2,0,1],[1,1,1],[1,2,0],[1,2,0],[0,1,0],[0,1,0],[0,0,0],[0,0,0]];
+const MOVC=[99,1,1,1,2,2,3,1,99,99];
+const DEFM=[1,.6,1,1,1.25,1.5,2,1,1,1];
+const TCOL=['#173f5c','#2a6a8a','#8fa653','#c3ab66','#3f6a33','#a38a58','#867868','#ddc38b','#e9eff3','#6b5844'];
 
 const T=[];
 for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const x=SQ3*S*(c+.5*(r&1))+SQ3*S/2,y=S+1.5*S*r,lat=LAT1-y;T.push({i:T.length,c,r,x,y,lon:LONC+(x+XMIN)/cosd(lat),lat,ter:DEEP,land:false,v:.5})}
@@ -403,7 +414,8 @@ for(const t of T){
 }
 {const d1=new Set();for(const t of T)if(!t.land&&NB[t.i].some(([,j])=>T[j].land))d1.add(t.i);
  for(const t of T)if(!t.land&&(d1.has(t.i)||NB[t.i].some(([,j])=>d1.has(j))))t.ter=COAST;}
-const COASTAL=T.map(t=>t.land&&NB[t.i].some(([,j])=>!T[j].land));
+for(const t of T)if(!t.land){if(inPoly(t.lon,t.lat,ICEP))t.ter=ICE;else if(OLDP.some(p=>inPoly(t.lon,t.lat,p)))t.ter=OLDW}
+const COASTAL=T.map(t=>t.land&&NB[t.i].some(([,j])=>!T[j].land&&T[j].ter<ICE));
 
 /* ---------- rules ---------- */
 const EUT=['arco','laminas','estradas','comercio','sacerdocio','engenharia','navegacao','cartografia','metalurgia','cavalos','polvora','codigo'];
@@ -559,8 +571,8 @@ const NAME_EN={'Mexicas':'Mexica','Maias':'Maya','Incas':'Inca','Chimus':'Chimú
 const trN=s=>LANG==='en'&&NAME_EN[s]||s;
 const RELN_EN=['Sun Disc of the Coricancha','Golden Raft of Guatavita','Quetzal Feather Headdress','Jade Mask of Pakal','Obsidian Mirror of Tezcatlipoca','Sun Stone','Jade Muiraquitã','Hiawatha Wampum Belt','Golden Tumi of Lambayeque','Royal Quipu','Marajoara Urn','Idol of Pachacamac','Maya Codex','Olmec Colossal Head','Lanzón of Chavín','Idol of Tiwanaku','Spondylus Shell','Tupinambá Feather Mantle','Sacred Pipe','Copper Birdman Plate','Quimbaya Poporo','Golden Inca Kero','Feather of Kukulkan','Staff of Manco Cápac'];
 const relTx=n=>{n=String(n);if(LANG!=='en')return n;const cp=' (réplica)',c=n.endsWith(cp),b=c?n.slice(0,-cp.length):n,i=RELN.indexOf(b);return(i>=0?RELN_EN[i]:b)+(c?' (replica)':'')};
-const LBL_EN={'Anáhuac':'Anahuac','Império Asteca':'Aztec Empire','Nova Espanha':'New Spain','Aridoamérica':'Aridoamerica','Grande Bacia':'Great Basin','Oasisamérica':'Oasisamerica','Novo México':'New Mexico','Grandes Planícies':'Great Plains','Comanchería':'Comancheria','Mississípi':'Mississippi','Bosques do Leste':'Eastern Woodlands','Nova França':'New France','Nova Inglaterra':'New England','Virgínia':'Virginia','Nova Holanda':'New Netherland','Nova Iorque':'New York','Costa Noroeste':'Northwest Coast','Grandes Lagos':'Great Lakes','Vinlândia':'Vinland','Terra Nova':'Newfoundland','La Española':'Hispaniola','Pequenas Antilhas':'Lesser Antilles','Nova Granada':'New Granada','Amazónia':'Amazonia','Patagónia':'Patagonia','Paraguai':'Paraguay','Terra de Vera Cruz':'Land of the True Cross','Brasil':'Brazil','Malvinas':'Falklands','Terra do Fogo':'Tierra del Fuego','Araucanía':'Araucania','Califórnia':'California','Flórida':'Florida','Galápagos':'Galápagos','Minas Gerais':'Minas Gerais'};
-const SAVEK='brasilia-save-v1';
+const LBL_EN={'Bermudas':'Bermuda','São Pedro e São Paulo':'Saint Peter and Saint Paul Rocks','Ilha Sable':'Sable Island','Geórgia do Sul':'South Georgia','Antártida':'Antarctica','Velho Mundo':'Old World','Anáhuac':'Anahuac','Império Asteca':'Aztec Empire','Nova Espanha':'New Spain','Aridoamérica':'Aridoamerica','Grande Bacia':'Great Basin','Oasisamérica':'Oasisamerica','Novo México':'New Mexico','Grandes Planícies':'Great Plains','Comanchería':'Comancheria','Mississípi':'Mississippi','Bosques do Leste':'Eastern Woodlands','Nova França':'New France','Nova Inglaterra':'New England','Virgínia':'Virginia','Nova Holanda':'New Netherland','Nova Iorque':'New York','Costa Noroeste':'Northwest Coast','Grandes Lagos':'Great Lakes','Vinlândia':'Vinland','Terra Nova':'Newfoundland','La Española':'Hispaniola','Pequenas Antilhas':'Lesser Antilles','Nova Granada':'New Granada','Amazónia':'Amazonia','Patagónia':'Patagonia','Paraguai':'Paraguay','Terra de Vera Cruz':'Land of the True Cross','Brasil':'Brazil','Malvinas':'Falklands','Terra do Fogo':'Tierra del Fuego','Araucanía':'Araucania','Califórnia':'California','Flórida':'Florida','Galápagos':'Galápagos','Minas Gerais':'Minas Gerais'};
+const SAVEK='brasilia-save-v2';
 
 /* ---------- state ---------- */
 let mode='solo',era=1200,diff='facil',endless=false,revealOpt=false,G=null,sel=null,hover=-1,pick='por',busy=false,pendAtk=-1,advOff=false;try{advOff=localStorage.getItem('brasilia-adv')==='off'}catch(e){}
@@ -584,7 +596,7 @@ function log(m,imp){if(typeof m==='function')m=both(m);G.ls=(G.ls||0)+1;G.log.un
 
 function nearLand(lon,lat,free,gap=2,maxD=9){let b=-1,bd=1e9;for(const t of T){if(!t.land||t.ter===MOUNT)continue;const d=d2(t,lon,lat);if(d>=bd||d>maxD)continue;if(free&&(CAT[t.i]||OCC[t.i]||G.cities.some(c=>hd(c.t,t.i)<gap)))continue;bd=d;b=t.i}return b}
 function mkCity(f,t,name,pop){const c={id:G.uid++,name,own:f,t,pop,food:0,prod:0,build:null,bld:[],cap:false};G.cities.push(c);CAT[t]=c;return c}
-function passable(f,j){const t=T[j];return t.ter===DEEP?has(f,'cartografia'):(t.land||canNav(f))}
+function passable(f,j){const t=T[j];if(t.ter>=ICE)return false;return t.ter===DEEP?has(f,'cartografia'):(t.land||canNav(f))}
 function freeNear(f,t,maxR=3){if(!OCC[t])return t;for(let r=1;r<=maxR;r++)for(const j of ring(t,r))if(!OCC[j]&&T[j].land&&(!CAT[j]||CAT[j].own===f))return j;return -1}
 function mkUnit(f,type,t){const j=freeNear(f,t);if(j<0)return null;const u={id:G.uid++,type,own:f,t:j,hp:10,mv:0,fort:false,go:-1,moved:false};u.mv=utOf(f,type).m;G.units.push(u);OCC[j]=u;return u}
 function avail(f,type){const t=UT[type].t;return !t||has(f,t)}
@@ -593,7 +605,7 @@ function bestUnit(f,stat){let b='milicia',bv=0;for(const k in UT){if(k==='colono
 function newGame(pid,humans){
  OCC.fill(null);CAT.fill(null);humans=humans&&humans.length?[...humans]:[pid];
  const y0=humans.some(h=>FD[h].eu)?1492:era;
- G={v:2,era:y0,diff,endless,reveal:revealOpt,turn:1,year:y0,player:pid,humans,cur:humans[0],fac:{},cities:[],units:[],war:{},seenBy:{},uid:1,log:[],news:[],props:[],over:null,ev:{},relics:[],relN:0,ls:0,lastSeen:{}};
+ G={v:3,era:y0,diff,endless,reveal:revealOpt,turn:1,year:y0,player:pid,humans,cur:humans[0],fac:{},cities:[],units:[],war:{},seenBy:{},uid:1,log:[],news:[],props:[],over:null,ev:{},relics:[],relN:0,ls:0,lastSeen:{}};
  for(const h of humans)G.seenBy[h]=new Uint8Array(N);G.seen=G.seenBy[pid]||new Uint8Array(N);
  for(const f of ALLF)G.fac[f]={name:FD[f].n,rel:0,gold:f==='pac'?80:FD[f].eu?150:50,sci:0,tech:[...FD[f].tech],res:null,alive:!!START[f],ni:0};
  const big={Chapoltepec:3,Cusco:3,'Chan Chan':4,Cahokia:4,'Mayapán':3},walled=['Chan Chan','Cusco','Mayapán','Pachacamac'];
@@ -616,7 +628,7 @@ function newGame(pid,humans){
 }
 
 /* ---------- territory, yields ---------- */
-function borders(){OWN.fill(null);const bd=new Float32Array(N).fill(99);for(const c of G.cities){const rad=c.pop>=3||c.cap?2:1;for(const j of ring(c.t,rad)){if(T[j].ter===DEEP)continue;const d=hd(c.t,j);if(d<bd[j]){bd[j]=d;OWN[j]=c.own}}}}
+function borders(){OWN.fill(null);const bd=new Float32Array(N).fill(99);for(const c of G.cities){const rad=c.pop>=3||c.cap?2:1;for(const j of ring(c.t,rad)){if(T[j].ter===DEEP||T[j].ter>=ICE)continue;const d=hd(c.t,j);if(d<bd[j]){bd[j]=d;OWN[j]=c.own}}}}
 function tileY(j,f){const t=T[j],y=[...YLD[t.ter]];
  if(t.ter===FOREST){if(f==='hau')y[1]++;if(f==='tap')y[0]++;if(f==='fra')y[2]++}
  if(t.ter===DESERT&&f==='pue')y[0]++;if(t.ter===GRASS&&f==='mis')y[0]++;
@@ -669,7 +681,7 @@ function updVis(){VIS.fill(0);if(!G)return;const p=G.player;for(const u of G.uni
 
 /* ---------- pathfinding ---------- */
 const GS=new Float64Array(N),FROM=new Int32Array(N),STAMP=new Int32Array(N);let stampN=0;
-function enterCost(f,j){const t=T[j];if(t.ter===DEEP)return has(f,'cartografia')?2:Infinity;if(t.ter===COAST&&!canNav(f))return Infinity;if(f==='inc'&&(t.ter===HILLS||t.ter===MOUNT))return 1;return MOVC[t.ter]}
+function enterCost(f,j){const t=T[j];if(t.ter>=ICE)return Infinity;if(t.ter===DEEP)return has(f,'cartografia')?2:Infinity;if(t.ter===COAST&&!canNav(f))return Infinity;if(f==='inc'&&(t.ter===HILLS||t.ter===MOUNT))return 1;return MOVC[t.ter]}
 function findPath(u,goal,maxN=isH(u.own)?9000:Math.min(2500,400+60*hd(u.t,goal))){
  if(goal===u.t)return[];const f=u.own,W=isH(f)?1:1.3;stampN++;const h=[];
  const push=(n,p)=>{h.push([p,n]);let i=h.length-1;while(i>0){const j=(i-1)>>1;if(h[j][0]<=h[i][0])break;[h[i],h[j]]=[h[j],h[i]];i=j}};
@@ -1117,9 +1129,9 @@ function continueGame(){
 /* ---------- save ---------- */
 function encB(a){let s='';for(let i=0;i<a.length;i+=8){let b=0;for(let k=0;k<8;k++)if(a[i+k])b|=1<<k;s+=String.fromCharCode(b)}return btoa(s)}
 function decB(s){const a=new Uint8Array(N);try{const b=atob(String(s));for(let i=0;i<N;i++)a[i]=(b.charCodeAt(i>>3)>>(i&7))&1}catch(e){}return a}
-function ser(){return{v:2,era:G.era||1200,humans:G.humans,cur:G.cur,ls:G.ls||0,lastSeen:G.lastSeen||{},winner:G.winner||null,out:G.out||[],seenBy:Object.fromEntries(Object.entries(G.seenBy).map(([f,a])=>[f,encB(a)])),diff:G.diff,endless:!!G.endless,reveal:!!G.reveal,noWin:!!G.noWin,dark:!!G.dark,relics:G.relics||[],relN:G.relN||0,lastBless:G.lastBless||null,turn:G.turn,year:G.year,player:G.player,fac:G.fac,cities:G.cities,units:G.units,war:G.war,uid:G.uid,log:G.log.slice(0,60),ev:G.ev,over:G.over,props:G.props}}
+function ser(){return{v:3,era:G.era||1200,humans:G.humans,cur:G.cur,ls:G.ls||0,lastSeen:G.lastSeen||{},winner:G.winner||null,out:G.out||[],seenBy:Object.fromEntries(Object.entries(G.seenBy).map(([f,a])=>[f,encB(a)])),diff:G.diff,endless:!!G.endless,reveal:!!G.reveal,noWin:!!G.noWin,dark:!!G.dark,relics:G.relics||[],relN:G.relN||0,lastBless:G.lastBless||null,turn:G.turn,year:G.year,player:G.player,fac:G.fac,cities:G.cities,units:G.units,war:G.war,uid:G.uid,log:G.log.slice(0,60),ev:G.ev,over:G.over,props:G.props}}
 function deser(d,me){
- if(!d||d.v!==2)throw new Error('save antigo');
+ if(!d||d.v!==3)throw new Error('save antigo');
  G={...d,diff:d.diff||'normal',relics:d.relics||[],relN:d.relN||0,news:[],props:(d.props||[]).map(s=>String(s).includes('>')?String(s):s+'>'+d.player),humans:d.humans&&d.humans.length?d.humans:[d.player],lastSeen:d.lastSeen||{},seenBy:{}};
  G.player=me||d.player;G.cur=d.cur||G.humans[0];
  for(const f in(d.seenBy||{}))G.seenBy[f]=decB(d.seenBy[f]);
@@ -1129,7 +1141,7 @@ function deser(d,me){
  OCC.fill(null);CAT.fill(null);for(const c of G.cities)CAT[c.t]=c;for(const u of G.units)OCC[u.t]=u;
  borders();updVis();sel=null;const cap=citiesOf(G.player)[0];if(cap)center(cap.t);
 }
-const loadSave=()=>{try{const s=localStorage.getItem(SAVEK),d=s?JSON.parse(s):null;return d&&d.v===2?d:null}catch(e){return null}};
+const loadSave=()=>{try{const s=localStorage.getItem(SAVEK),d=s?JSON.parse(s):null;return d&&d.v===3?d:null}catch(e){return null}};
 
 /* ---------- online: real players take turns, the computer plays every other people ---------- */
 const NET={ok:false,on:false,db:null,uid:null,gid:null,ver:-1,meta:null,games:[],unsub:null,host:false,loading:false,pend:null,rev:null,err:'',can:null,loaded:false,delPend:null};
@@ -1257,6 +1269,8 @@ function minZ(){const W=cv.clientWidth||800,H=cv.clientHeight||600;return Math.m
 function clampCam(){const W=cv.clientWidth||800,H=cv.clientHeight||600;cam.z=Math.min(220,Math.max(minZ(),cam.z));const mw=(SQ3*S*(COLS+.5))*cam.z,mh=(1.5*S*ROWS+S)*cam.z;cam.x=Math.max(Math.min(cam.x,mw-W),Math.min(0,mw-W));cam.y=Math.max(Math.min(cam.y,mh-H),Math.min(0,mh-H));if(mw<W)cam.x=(mw-W)/2;if(mh<H)cam.y=(mh-H)/2}
 function details(t,x,y,s){
  if(s<8)return;const k=s/20;
+ if(t.ter===OLDW){ctx.strokeStyle='rgba(30,20,10,.35)';ctx.lineWidth=Math.max(1,k);ctx.beginPath();ctx.moveTo(x-7*k,y+5*k);ctx.lineTo(x+7*k,y-5*k);ctx.moveTo(x-3*k,y+8*k);ctx.lineTo(x+8*k,y);ctx.stroke();return}
+ if(t.ter===ICE){ctx.strokeStyle='rgba(120,150,170,.45)';ctx.lineWidth=Math.max(1,k);ctx.beginPath();ctx.moveTo(x-7*k,y+3*k);ctx.lineTo(x-2*k,y-2*k);ctx.lineTo(x+3*k,y+3*k);ctx.lineTo(x+7*k,y-1*k);ctx.stroke();return}
  if(t.ter===FOREST){ctx.fillStyle='#2f4a22';for(const[dx,dy]of[[-6,2],[5,3],[0,-5]]){ctx.beginPath();ctx.moveTo(x+dx*k,y+(dy-7)*k);ctx.lineTo(x+(dx+5)*k,y+(dy+3)*k);ctx.lineTo(x+(dx-5)*k,y+(dy+3)*k);ctx.fill()}}
  else if(t.ter===HILLS){ctx.strokeStyle='#76603a';ctx.lineWidth=Math.max(1,1.6*k);for(const[dx,dy]of[[-5,3],[5,-2]]){ctx.beginPath();ctx.arc(x+dx*k,y+(dy+4)*k,6*k,Math.PI*1.15,Math.PI*1.85);ctx.stroke()}}
  else if(t.ter===MOUNT){ctx.fillStyle='#62564a';ctx.beginPath();ctx.moveTo(x-11*k,y+8*k);ctx.lineTo(x,y-11*k);ctx.lineTo(x+11*k,y+8*k);ctx.fill();ctx.fillStyle='#7b6e60';ctx.beginPath();ctx.moveTo(x,y-11*k);ctx.lineTo(x+11*k,y+8*k);ctx.lineTo(x+2*k,y+8*k);ctx.fill();ctx.fillStyle='#f1ebe0';ctx.beginPath();ctx.moveTo(x-3.6*k,y-5*k);ctx.lineTo(x,y-11*k);ctx.lineTo(x+3.6*k,y-5*k);ctx.fill()}
@@ -1344,7 +1358,10 @@ const LBL=[
  [-74,6.8,[[0,'Muyquytá'],[1538,'Nova Granada']]],[-67.5,7.6,[[0,'Llanos']]],[-57.5,4.3,[[0,'Guianas']]],[-63,-5,[[0,'Amazónia']]],[-79.4,-7.6,[[0,'Chimor']]],
  [-75.5,-10.5,[[0,'Andes'],[1438,'Tawantinsuyu'],[1542,'Peru']]],[-67.5,-18.5,[[0,'Altiplano'],[1438,'Collasuyu'],[1559,'Charcas']]],[-70.9,-29.5,[[0,'Chile']]],[-72.3,-39.6,[[0,'Wallmapu'],[1550,'Araucanía']]],
  [-68.5,-46.5,[[0,'Patagónia']]],[-62,-35.6,[[0,'Pampa']]],[-61,-23.5,[[0,'Gran Chaco']]],[-56,-26.5,[[0,'Paraguai']]],[-46.5,-11.5,[[0,'Pindorama'],[1500,'Terra de Vera Cruz'],[1530,'Brasil']]],
- [-44.5,-19.2,[[0,''],[1695,'Minas Gerais']]],[-109.4,-26.4,[[0,'Rapa Nui']]],[-90.4,0.2,[[0,''],[1535,'Galápagos']]],[-59.2,-50.9,[[0,''],[1600,'Malvinas']]],[-68,-54.2,[[0,'Karukinka'],[1520,'Terra do Fogo']]]
+ [-44.5,-19.2,[[0,''],[1695,'Minas Gerais']]],[-109.4,-26.4,[[0,'Rapa Nui']]],[-90.4,0.2,[[0,''],[1535,'Galápagos']]],[-59.2,-50.9,[[0,''],[1600,'Malvinas']]],[-68,-54.2,[[0,'Karukinka'],[1520,'Terra do Fogo']]],
+ [-64.75,33.1,[[0,''],[1505,'Bermudas']]],[-29.35,1.7,[[0,''],[1511,'São Pedro e São Paulo']]],[-60,44.7,[[0,''],[1520,'Ilha Sable']]],
+ [-32.4,-3,[[0,''],[1503,'Fernando de Noronha']]],[-29.3,-21.3,[[0,''],[1502,'Trindade']]],[-36.8,-55.4,[[0,''],[1675,'Geórgia do Sul']]],
+ [15,-72.5,[[0,'Antártida']]],[-63,-69.5,[[0,'Terra Australis']]],[-7.5,52.3,[[0,'Velho Mundo']]]
 ];
 const HIL=new Set(['Pindorama','Terra de Vera Cruz','Brasil']);
 function drawLabels(z,hs,W,H,pre){

@@ -17,7 +17,7 @@ The script is split by comment headers like `/* ---------- combat ---------- */`
 
 | Section | What it holds |
 |---|---|
-| geography | Sinusoidal projection centred on 80°W: `MP(lon,lat)` gives map coordinates, `LONC`, `XMIN`, `LAT1`, `S`, `COLS` (111), `ROWS` (173). Land polygons `AM` (the continent) and `ISL` (islands), `LAKES` (holes), `ISLETS` (single-tile islands), `MTN` (mountain lines; `h:1` = hills). Climate: `andes(lat)`, `zone()`, distance to sea `DS`. `d2(t,lon,lat)` is the squared distance to use instead of raw lon/lat arithmetic. |
+| geography | Sinusoidal projection centred on 80°W: `MP(lon,lat)` gives map coordinates, `LONC`, `XMIN`, `LAT1`, `S`, `COLS` (119), `ROWS` (205): about 53°N to 76°S and 115°W to 29°W at the equator. Land polygons `AM` (the continent) and `ISL` (islands), `LAKES` (holes), `ISLETS` (single-tile islands), `MTN` (mountain lines; `h:1` = hills). Barriers: `ICEP` (Antarctica, terrain `ICE`) and `OLDP` (Europe and Africa, terrain `OLDW`) are neither land nor sea; `passable`, `enterCost` and `borders` refuse any `ter>=ICE`. Widening the frame eastward brings Iberia and Africa into view: keep it west of about 29°W. Climate: `andes(lat)`, `zone()`, distance to sea `DS`. `d2(t,lon,lat)` is the squared distance to use instead of raw lon/lat arithmetic. |
 | rules | `FD` (each people: name, colour, leader, trait text, unique unit `uu`, starting techs; `eu:1` marks Europeans), `PLAY` (12 natives + esp, por, ing, fra), `ALLF` (adds ind, pur, zap, pac, com, hol), `END_Y` (1750), `ARRY`/`EUL` (European arrival year and landing), `RELN` (treasure names), `START` (starting cities as `[name,lon,lat]`), `NAMES`, `UT` (units), `BT` (buildings), `TECH` (a `y` field = earliest year it can be researched: horses 1520, gunpowder and artillery 1540), English getters, `NAME_EN`, `LBL_EN`. |
 | state | Globals (`era` = 1200 or 1492), the `G` game state, helpers, and `newGame(pid, humans)`. Picking a European forces 1492; a 1492 start runs `hist1492()`, which replays 1200–1490 (Tenochtitlan, Triple Alliance, Inca expansion, Chimor) before turn 1. |
 | territory, yields / treasures / visibility / pathfinding / combat / orders / turn processing | Game mechanics. Yields: `tileY`, `cityY`. Combat: `str` (all faction bonuses), `preview`, `attack`. Internally treasures are still called `relics`. |
@@ -38,7 +38,7 @@ The script is split by comment headers like `/* ---------- combat ---------- */`
 - **Escape everything that reaches HTML** with `esc()`: saved state, online data and player names are untrusted.
 - **Two languages.** UI text is `L('pt…','en…')`; chronicle entries are `log(()=>L(`pt…`,`en…`),imp)`. Data text (`FD`, `UT`, `BT`, `TECH`, `UDESC`, `TERN`) is Portuguese with English getters after `TBY`. Stored names stay Portuguese: show them through `fname()` / `trN()` / `relTx()` / `LBL_EN`. Never declare a local `L` in a function that calls `L()`.
 - **Portuguese text.** People names are plural ("Espanhóis", "Mexicas") but renamed states are singular ("Império Inca"), so a verb after `${fname(f)}` is always wrong for someone. Write noun phrases or passives: "o santuário foi atacado por X", "Guerra de X contra Y".
-- **Performance on a 19,203-tile map.** Never loop over all of `T` per unit per turn: walk outward from the unit with a BFS over `NB` (see `findSite`). `hd` uses precomputed `QX`/`QR`. `ring(t,r)` caches by `t*8+r`, so it is only valid for `r` ≤ 7. AI paths have a distance-scaled node budget and a shared per-faction memory of unreachable targets (`failed`, 4 turns); keep both or late-game turns climb past 2 seconds.
+- **Performance on a 24,395-tile map.** Never loop over all of `T` per unit per turn: walk outward from the unit with a BFS over `NB` (see `findSite`). `hd` uses precomputed `QX`/`QR`. `ring(t,r)` caches by `t*8+r`, so it is only valid for `r` ≤ 7. AI paths have a distance-scaled node budget and a shared per-faction memory of unreachable targets (`failed`, 4 turns); keep both or late-game turns climb past 2 seconds.
 - **Online documents are capped at 256 KiB.** `netPush` writes 90,000-character chunks first, then the game document. Keep that order.
 
 ## Common changes
@@ -65,7 +65,7 @@ node $S/map.js index.html mex 1200 [lat1 lat2]            # ASCII map with a leg
 node $S/net-test.js index.html                            # two simulated online players through a mock artifact db
 ```
 
-- `sim.js` lets the computer play the human people too, so it covers the whole engine. The full 1200 game should average under about 0.4 s per turn.
+- `sim.js` lets the computer play the human people too, so it covers the whole engine. The full 1200 game should average under about 0.5 s per turn.
 - `net-test.js` should print "all checks passed".
 - For interface code, load the game with `scripts/headless.js` and call the hooks in `window.__bra.ui` (`act`, `clickTile`, `hint`, `advice`, `draw`). The DOM is stubbed, so this checks logic, not layout. Say so when reporting: layout and canvas changes still need a look in a real browser.
 

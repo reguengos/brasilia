@@ -1,6 +1,6 @@
 // Prints the hex map as ASCII to check geography after editing polygons, islets or mountains,
 // and lists START cities that found no free land tile (skipped at game start).
-// Terrain: ~ deep sea, - coast, . grass, , plains, T forest, n hills, M mountains, : desert.
+// Terrain: ~ deep sea, - coast, . grass, , plains, T forest, n hills, M mountains, : desert, * ice, % Old World.
 // Cities: o independent; each people gets its own symbol (legend printed below the map).
 // Usage: node map.js <index.html> [people=mex] [era=1200|1492] [lat1 lat2 to crop rows, e.g. 35 5]
 const { load } = require('./headless');
@@ -8,7 +8,7 @@ const [html, pid = 'mex', era = '1200', la1, la2] = process.argv.slice(2);
 const L = load(html);
 L.setOpt(false, false, +era);
 L.newGame(pid);
-const G = L.G, T = L.T, ch = '~-.,TnM:', SYM = 'ABCDEFGHIJKLOPQRSUVWXYZ0123456789';
+const G = L.G, T = L.T, ch = '~-.,TnM:*%', SYM = 'ABCDEFGHIJKLOPQRSUVWXYZ0123456789';
 const cols = Math.max(...T.map(t => t.c)) + 1, rows = Math.max(...T.map(t => t.r)) + 1;
 const facs = [...new Set(G.cities.map(c => c.own))].filter(f => f !== 'ind'), sym = {};
 facs.forEach((f, k) => sym[f] = SYM[k]);
