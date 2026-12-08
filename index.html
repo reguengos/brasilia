@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brasilia</title>
+<meta name="claude:search" content="Brasilia is a turn-based strategy game in the style of Civilization on a hex map of the Americas, from 1200 AD to 1750. Lead the Mexica, Maya, Inca, Chimú, Mississippians, Puebloans, Haudenosaunee, Taíno, Tupi, Tapajó, Muisca or Mapuche, or the Spanish, Portuguese, English or French colonizers: found cities, research techs, raise armies and live through historical events from Tenochtitlan to the Treaty of Madrid. Painted terrain map with stepped-pyramid cities in a turquoise and gold frame, text in English or Portuguese.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a strategy game in a painted-codex housing
+   IDEA a hand-painted map of the Americas framed like a codex page: turquoise mosaic with a gold stepped-pyramid trim
+   PICTURE the live hex map: terrain, borders in each people's colour, stepped-pyramid cities and unit tokens
+   COLOUR turquoise #0d625c frame, gold #e3a92f trim and end-turn, dark earth #1d1a16 panels, ivory #f3e9d2 ink, cochineal #b3263a for war
+   TYPE Alegreya SC (display) + Alegreya Sans
+   LAYOUT map fills the screen; turquoise bar on top; panel right on a laptop, bottom sheet on a phone */
+:root{color-scheme:dark;--fr:#0d625c;--frd:#063b37;--frl:#3aa79b;--gold:#e3a92f;--umb:#1d1a16;--umb2:#29241e;--line:#463d33;--ivo:#f3e9d2;--mut:#c2b49a;--car:#b3263a;--car2:#d14a5b;--act:#13817a;--act2:#1a978e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#12100d;color:var(--ivo);font:16px/1.45 'Alegreya Sans',system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,.cz{font-family:'Alegreya SC',Georgia,serif;font-weight:700;letter-spacing:.01em;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr) 340px;height:100%}
+header{grid-column:1/-1;background:var(--fr);display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:8px 16px;border-bottom:3px solid var(--gold)}
+header .brand{font-size:24px}
+.chip{display:inline-flex;align-items:center;gap:8px;font-weight:700}
+.sw{width:14px;height:14px;border-radius:3px;border:2px solid #f3e9d2;flex:none}
+.stat{white-space:nowrap;font-variant-numeric:tabular-nums}
+.stat b{font-weight:700}
+.stat small{color:#cfe9e4;font-size:14px}
+header .sp{flex:1}
+.hb{background:#0a4f4a;border:1px solid var(--frl);border-radius:6px;padding:6px 12px;min-height:38px}
+.hb:hover{background:#0c5c56}
+.hb:focus-visible,.btn:focus-visible{outline:2px solid var(--ivo);outline-offset:2px}
+#stage{position:relative;overflow:hidden;background:#11283a;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#zoom{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:6px}
+#zoom button{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:rgba(29,26,22,.92);font-size:22px;font-weight:700}
+#hint{position:absolute;left:12px;bottom:12px;max-width:min(520px,calc(100% - 200px));background:rgba(29,26,22,.92);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;pointer-events:none}
+#hint:empty{display:none}
+#adv{position:absolute;left:68px;right:14px;top:12px;display:flex;justify-content:center;pointer-events:none}
+#adv .box{pointer-events:auto;background:rgba(243,233,210,.97);color:#21190f;border-radius:10px;border:2px solid var(--fr);padding:8px 10px 8px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;max-width:680px;box-shadow:0 3px 0 rgba(0,0,0,.35);font-size:15px}
+#adv .box b{color:#0b5a54}
+#adv .box .t{flex:1 1 260px}
+#adv .btn{color:#fff;min-height:40px}
+#adv .lk{background:none;border:0;color:#55493c;font-size:14px;text-decoration:underline;min-height:40px;padding:0 4px}
+#adv .mini{pointer-events:auto;background:rgba(243,233,210,.95);color:#21190f;border:2px solid var(--fr);border-radius:8px;min-height:40px;padding:4px 12px;font-weight:700}
+.leg{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center}
+.leg i{display:inline-block;width:26px;height:26px;border-radius:50%;border:2px solid #1a1410;position:relative}
+#toast{position:absolute;left:50%;top:84px;transform:translateX(-50%);background:var(--ivo);color:#21190f;font-weight:700;padding:8px 14px;border-radius:8px;max-width:90%;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast.on{opacity:1}
+#endT{position:absolute;right:14px;bottom:14px;background:var(--gold);color:#2a1806;border:2px solid #fff1cf;border-radius:10px;padding:12px 20px;font-family:'Alegreya SC',Georgia,serif;font-weight:700;font-size:18px;box-shadow:0 4px 0 #7a5410}
+#endT:hover{background:#f0b83f}
+#endT.wait{opacity:.55}
+#endT small{display:block;font-family:'Alegreya Sans',sans-serif;font-weight:500;font-size:13px;color:#4a3210}
+#onl input{background:var(--umb2);border:1px solid var(--line);border-radius:8px;color:inherit;padding:9px 11px;font:inherit;min-width:180px}
+.lob{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;background:var(--umb2)}
+.lch{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+aside{background:var(--umb);border-left:3px solid var(--frd);overflow-y:auto;padding:14px 16px 24px}
+aside h2{font-size:22px;line-height:1.1}
+aside h3{font-size:16px;margin:16px 0 6px;color:var(--mut)}
+.sub{color:var(--mut);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.btn{background:var(--act);border:1px solid var(--act2);border-radius:7px;padding:8px 12px;min-height:40px;font-weight:700}
+.btn:hover{background:var(--act2)}
+.btn.q{background:var(--umb2);border-color:var(--line);font-weight:500}
+.btn.q:hover{background:#3a3128}
+.btn.r{background:var(--car);border-color:var(--car2)}
+.btn.r:hover{background:#c43246}
+.btn:disabled{opacity:.45;cursor:default}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:15px;margin-top:8px}
+.kv span:nth-child(odd){color:var(--mut)}
+.bar{height:8px;background:#3a3128;border-radius:4px;overflow:hidden;margin:3px 0 8px}
+.bar i{display:block;height:100%;background:var(--ivo)}
+.bar.f i{background:#8fbf4a}.bar.p i{background:#d58b3a}.bar.s i{background:#5f9be0}
+.opts{display:grid;gap:4px}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;text-align:left;background:var(--umb2);border:1px solid var(--line);border-radius:7px;padding:7px 10px;min-height:44px}
+.opt:hover{background:#3a3128}
+.opt.on{border-color:var(--gold);background:#3a3122}
+.opt:disabled{opacity:.4;cursor:default}
+.opt small{grid-column:1/-1;color:var(--mut);font-size:13px}
+.opt .n{white-space:nowrap;color:var(--mut);font-size:14px}
+.clist{display:grid;gap:4px}
+.log{list-style:none;padding:0;margin:0;font-size:14px;display:grid;gap:5px}
+.log li{border-left:3px solid var(--line);padding-left:8px}
+.log li b{color:var(--mut);font-weight:500;white-space:nowrap}
+#modal{position:fixed;inset:0;background:rgba(8,7,5,.66);display:grid;place-items:center;padding:16px;z-index:20}
+#modal[hidden]{display:none}
+.card{background:var(--umb);border:2px solid var(--frl);border-top:6px solid var(--gold);border-radius:12px;max-width:760px;width:100%;max-height:88vh;overflow-y:auto;padding:20px 22px;position:relative}
+.card h2{font-size:28px;margin-bottom:8px;padding-right:44px}
+.x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--umb2);font-size:20px}
+.tt{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--mut);font-weight:500}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.news p{margin:6px 0;border-left:3px solid var(--gold);padding-left:10px}
+#start{position:fixed;inset:0;z-index:15;display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr);pointer-events:none}
+#start[hidden]{display:none}
+#start .pan{pointer-events:auto;background:var(--umb);border-right:4px solid var(--gold);overflow-y:auto}
+.sband{background:var(--fr);padding:26px 26px 38px;position:relative}
+.sband::after{content:'';position:absolute;left:0;right:0;bottom:0;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Cpath d='M0 14H28V12H24V8H20V4H16V0H12V4H8V8H4V12H0Z' fill='%23e3a92f'/%3E%3C/svg%3E") repeat-x}
+.sband h1{font-size:clamp(44px,7vw,64px);line-height:1.02}
+.sband p{margin:8px 0 0;font-size:17px;max-width:60ch}
+.sbody{padding:20px 26px 32px}
+.sbody h2{font-size:23px;margin:4px 0 10px}
+.sbody h3{font-size:18px;margin:22px 0 6px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.picks .grp{grid-column:1/-1;margin:12px 0 0;font-size:18px;color:var(--mut)}
+.pick{text-align:left;background:var(--umb2);border:2px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:3px}
+.pick:hover{background:#352c22}
+.pick.on{border-color:var(--gold);background:#3a3122}
+.pick .cz{font-size:18px;display:flex;align-items:center;gap:8px}
+.pick small{color:var(--mut);font-size:14px;line-height:1.35}
+.srow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.srow .btn{font-size:17px;padding:10px 18px}
+.hist p,.hist li{font-size:16px;max-width:68ch}
+.hist ul{padding-left:20px;margin:6px 0}
+.hist li{margin:5px 0}
+.how{padding-left:20px;margin:6px 0}
+@media(max-width:760px){
+#app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+aside{border-left:0;border-top:3px solid var(--frd);max-height:38vh}
+header{gap:4px 12px;padding:6px 12px}
+header .brand{font-size:19px}
+#hint{max-width:calc(100% - 24px);bottom:76px}
+#start{grid-template-columns:minmax(0,1fr);grid-template-rows:22vh minmax(0,1fr)}
+#start .pan{grid-row:2;border-right:0;border-top:4px solid var(--gold)}
+}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+html[lang=en] [data-l=pt],html[lang=pt] [data-l=en]{display:none!important}
+.lng{position:absolute;right:16px;top:14px;background:#0a4f4a;border:1px solid var(--frl);border-radius:6px;padding:6px 12px;min-height:38px}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <span class="brand cz">Brasilia</span>
+  <span class="chip" id="hFac"></span>
+  <span class="stat" id="hYear"></span>
+  <span class="stat" id="hGold"></span>
+  <span class="stat" id="hSci"></span>
+  <span class="stat" id="hRel" hidden></span>
+  <span class="stat" id="hNet" hidden></span>
+  <span class="sp"></span>
+  <button class="hb" data-a="reveal" id="revB" title="M">Revelar mapa</button>
+  <button class="hb" data-a="tech"><span data-l="pt">Tecnologia</span><span data-l="en">Technology</span></button>
+  <button class="hb" data-a="diplo"><span data-l="pt">Diplomacia</span><span data-l="en">Diplomacy</span></button>
+  <button class="hb" data-a="help"><span data-l="pt">Ajuda</span><span data-l="en">Help</span></button>
+  <button class="hb" data-a="menu">Menu</button>
+  <button class="hb" data-a="lang" title="English / Português"><span data-l="pt">EN</span><span data-l="en">PT</span></button>
+</header>
+<main id="stage">
+  <canvas id="cv"></canvas>
+  <div id="zoom"><button data-a="zin" id="zinB" aria-label="Aproximar">+</button><button data-a="zout" id="zoutB" aria-label="Afastar">−</button><button data-a="home" id="homeB" aria-label="Centrar na capital" style="font-size:15px">⌂</button></div>
+  <div id="hint"></div>
+  <div id="adv"></div>
+  <div id="toast"></div>
+  <button id="endT" data-a="end"><span data-l="pt">Terminar turno</span><span data-l="en">End turn</span><small id="endS"></small></button>
+</main>
+<aside id="side"></aside>
+</div>
+
+<div id="modal" hidden><div class="card"><button class="x" id="closeB" data-a="close" aria-label="Fechar">✕</button><div id="mb"></div></div></div>
+
+<div id="start">
+ <div class="pan">
+  <div class="sband">
+   <button class="lng" data-a="lang"><span data-l="pt">English</span><span data-l="en">Português</span></button>
+   <h1>Brasilia</h1>
+   <p data-l="pt">Das grandes civilizações das Américas à chegada dos europeus. Ano 1200: os Mexicas procuram a sua terra prometida, Cusco é uma pequena cidade nos Andes, Cahokia ergue os seus montes junto ao Mississípi e os Tupis navegam a costa de Pindorama. Escolhe um povo e governa-o até 1750, ou para sempre, na busca sem fim do El Dorado.</p>
+   <p data-l="en">From the great civilizations of the Americas to the arrival of the Europeans. The year is 1200: the Mexica are searching for their promised land, Cusco is a small town in the Andes, Cahokia raises its mounds by the Mississippi and the Tupi paddle the coast of Pindorama. Choose a people and rule it until 1750, or forever, in an endless search for El Dorado.</p>
+  </div>
+  <div class="sbody">
+   <h2><span data-l="pt">Modo de jogo</span><span data-l="en">Game mode</span></h2>
+   <div class="srow" id="modes" style="margin-top:6px;margin-bottom:14px"></div>
+   <h2><span data-l="pt">Escolhe o teu povo</span><span data-l="en">Choose your people</span></h2>
+   <div class="picks" id="picks"></div>
+   <h3 style="margin-top:16px"><span data-l="pt">Início</span><span data-l="en">Start</span></h3><div class="srow" id="eras" style="margin-top:6px"></div>
+   <h3 style="margin-top:12px"><span data-l="pt">Dificuldade</span><span data-l="en">Difficulty</span></h3><div class="srow" id="diffs" style="margin-top:6px"></div>
+   <h3 style="margin-top:12px"><span data-l="pt">Duração</span><span data-l="en">Duration</span></h3><div class="srow" id="durs" style="margin-top:6px"></div>
+   <h3 style="margin-top:12px"><span data-l="pt">Mapa</span><span data-l="en">Map</span></h3><div class="srow" id="maps" style="margin-top:6px"></div>
+   <div class="srow" id="solo"><button class="btn r" id="goBtn" data-a="start">Começar</button><button class="btn q" id="contBtn" data-a="cont" hidden><span data-l="pt">Continuar jogo guardado</span><span data-l="en">Continue saved game</span></button></div>
+   <div id="onl" hidden>
+    <h3 style="margin-top:18px"><span data-l="pt">Jogo online, à vez</span><span data-l="en">Online game, taking turns</span></h3>
+    <p class="sub"><b data-l="pt">Nota: ainda estamos a trabalhar na versão online; pode não funcionar como esperado.</b><b data-l="en">Note: we are still working on the online version; it may not work as expected.</b></p>
+    <p class="sub" data-l="pt">Escolhe o povo e as opções acima, cria o jogo e diz aos outros jogadores para abrirem esta página e entrarem. Cada um joga o seu turno quando puder; quando todos terminam, o computador joga os outros povos e começa o ano seguinte. Para gravar turnos é preciso acesso de edição a esta página.</p>
+    <p class="sub" data-l="en">Choose your people and the options above, create the game and tell the other players to open this page and join. Each plays their turn when they can; when everyone has finished, the computer plays the other peoples and the next year begins. Saving turns needs edit access to this page.</p>
+    <div class="srow" style="align-items:center;margin-top:8px"><input id="nname" maxlength="24" placeholder="O teu nome" aria-label="O teu nome"><button class="btn" id="ncBtn" data-a="ncreate">Criar jogo online</button></div>
+    <div id="online"></div>
+   </div>
+   <h3><span data-l="pt">Como se joga</span><span data-l="en">How to play</span></h3>
+   <ul class="how" data-l="en">
+    <li>Click a unit to select it, then click a destination to move it. Moving onto an enemy attacks it: every attack costs both sides health, and the map shows the expected damage before you attack.</li>
+    <li>Settlers found cities (B key). Cities grow with food, build units and buildings, and produce gold and science.</li>
+    <li>Independent peoples live all over the continent: conquer their towns to grow.</li>
+    <li>The Caribbean islands are reached along the coast with Ocean canoes; Rapa Nui, the Galápagos, Bermuda and the Falklands lie in the open sea and need Ocean navigation.</li>
+    <li>From 1492 the Europeans arrive with steel, horses and gunpowder, and the epidemics they bring empty native cities. Native peoples can learn horses from 1520 and gunpowder from 1540.</li>
+    <li>Victory: control 40% of all cities (at least 15), or have the highest score in 1750. In the endless search for El Dorado there is no end date: collect 12 sacred treasures or conquer the map.</li>
+    <li>The Oracle of Pachacamac blesses the native peoples at peace with it and curses whoever attacks it.</li>
+    <li>Keys: Enter ends the turn, Space skips a unit, F fortifies, arrows move the map.</li>
+   </ul>
+   <ul class="how" data-l="pt">
+    <li>Clica numa unidade para a selecionar e depois no destino para a mover. Mover contra um inimigo é atacar: cada ataque tira vida aos dois lados e o mapa mostra o dano previsto antes de atacares.</li>
+    <li>Colonos fundam cidades (tecla B). As cidades crescem com comida, produzem unidades e edifícios e geram ouro e ciência.</li>
+    <li>Há povos independentes por todo o continente: conquista as suas aldeias para crescer.</li>
+    <li>As ilhas das Caraíbas alcançam-se pela costa com Canoas oceânicas; Rapa Nui, as Galápagos, as Bermudas e as Malvinas ficam em mar alto e precisam de Navegação oceânica.</li>
+    <li>A partir de 1492 chegam os europeus, com aço, cavalos e pólvora, e as epidemias que trazem esvaziam as cidades nativas. Os povos nativos podem aprender a montar a partir de 1520 e a usar pólvora a partir de 1540.</li>
+    <li>Vitória: controlar 40% de todas as cidades (pelo menos 15), ou ter a maior pontuação em 1750. Na busca sem fim do El Dorado não há data final: reúne 12 tesouros sagrados ou conquista o mapa.</li>
+    <li>O Oráculo de Pachacamac abençoa os povos nativos em paz com ele e amaldiçoa quem o ataca.</li>
+    <li>Teclas: Enter termina o turno, Espaço salta a unidade, F fortifica, setas movem o mapa.</li>
+   </ul>
+   <div class="hist" data-l="en">
+    <h3>The Americas before Columbus</h3>
+    <p>Long before 1492, the Americas were home to tens of millions of people, great cities and empires as complex as any in the Old World. They grew maize, potatoes and cassava, built pyramids, roads and canals, and traded over thousands of kilometres.</p>
+    <ul>
+     <li><b>Mesoamerica:</b> the Maya, with their writing, astronomy and calendar, and from 1325 the Mexica of Tenochtitlan, who with Texcoco and Tlacopan formed the Triple Alliance, the Aztec Empire. The Purépecha, masters of copper, were never conquered by them.</li>
+     <li><b>The Andes:</b> the Chimú of Chan Chan, the largest adobe city in the Americas, and the Inca of Cusco, who from 1438 built Tawantinsuyu, an empire from Ecuador to Chile linked by tens of thousands of kilometres of roads and run with quipus, knotted cords.</li>
+     <li><b>North America:</b> the mound builders of Cahokia on the Mississippi, the Ancestral Puebloans of Chaco Canyon and Mesa Verde, and the Haudenosaunee (Iroquois), five nations united by the Great Law of Peace.</li>
+     <li><b>The Caribbean and Brazil:</b> the Taíno of the islands, who met Columbus; the Tupi peoples of the Atlantic coast, who called the land Pindorama; and the chiefdoms of the Amazon such as the Tapajó and the Marajoara, whose earthworks and pottery show large populations along the river.</li>
+     <li><b>Further south:</b> the Muisca of the Colombian highlands, whose golden offerings in Lake Guatavita gave rise to the legend of El Dorado, and the Mapuche, who resisted the Inca and then the Spanish for more than three centuries.</li>
+    </ul>
+    <h3>After 1492</h3>
+    <ul>
+     <li><b>Spain:</b> Columbus reached the Caribbean in 1492, Cortés landed in Mexico in 1519 and Pizarro in Peru in 1532.</li>
+     <li><b>Portugal:</b> Cabral reached Brazil in 1500. The land took its name from brazilwood, a tree that gave a red dye; sugar came next, and gold at the end of the 17th century.</li>
+     <li><b>England, France and the Netherlands</b> settled North America and the Caribbean from the 17th century; the Dutch held Pernambuco from 1630 to 1654.</li>
+     <li><b>Epidemics:</b> smallpox, measles and influenza killed a large part of the native population within a century, often before the Europeans themselves arrived.</li>
+    </ul>
+    <p class="sub">In the game: Tenochtitlan is founded in 1325, the Triple Alliance forms in 1428, Pachacuti starts the Inca expansion in 1438, the Great Law of Peace unites the Haudenosaunee in 1450, Columbus lands in 1492, Cabral in 1500, Cortés in 1519, smallpox spreads from 1520, Pizarro lands in 1532, Potosí silver is found in 1545, the French settle Guanabara in 1555, Jamestown is founded in 1607 and Québec in 1608, the Dutch take Pernambuco in 1630, the Pueblo Revolt breaks out in 1680, gold is found in Minas Gerais in 1695 and the Treaty of Madrid ends the game in 1750. Region names on the map change over time: Pindorama becomes Terra de Vera Cruz and then Brasil.</p>
+   </div>
+   <div class="hist" data-l="pt">
+    <h3>As Américas antes de Colombo</h3>
+    <p>Muito antes de 1492, as Américas tinham dezenas de milhões de habitantes, grandes cidades e impérios tão complexos como os do Velho Mundo. Cultivavam milho, batata e mandioca, construíam pirâmides, estradas e canais e comerciavam ao longo de milhares de quilómetros.</p>
+    <ul>
+     <li><b>Mesoamérica:</b> os Maias, com a sua escrita, astronomia e calendário, e a partir de 1325 os Mexicas de Tenochtitlan, que com Texcoco e Tlacopan formaram a Tripla Aliança, o Império Asteca. Os Purépechas, mestres do cobre, nunca foram conquistados por eles.</li>
+     <li><b>Andes:</b> os Chimus de Chan Chan, a maior cidade de adobe das Américas, e os Incas de Cusco, que a partir de 1438 construíram o Tawantinsuyu, um império do Equador ao Chile ligado por dezenas de milhares de quilómetros de estradas e governado com quipos, cordas de nós.</li>
+     <li><b>América do Norte:</b> os construtores de montes de Cahokia, junto ao Mississípi, os Puebloanos ancestrais do Chaco e de Mesa Verde, e os Haudenosaunee (Iroqueses), cinco nações unidas pela Grande Lei da Paz.</li>
+     <li><b>Caraíbas e Brasil:</b> os Taínos das ilhas, que receberam Colombo; os povos tupis da costa atlântica, que chamavam à terra Pindorama; e os cacicados da Amazónia, como os Tapajós e os Marajoaras, cujos aterros e cerâmica mostram grandes populações ao longo do rio.</li>
+     <li><b>Mais a sul:</b> os Muíscas do planalto colombiano, cujas oferendas de ouro na lagoa de Guatavita deram origem à lenda do El Dorado, e os Mapuches, que resistiram aos Incas e depois aos espanhóis durante mais de três séculos.</li>
+    </ul>
+    <h3>Depois de 1492</h3>
+    <ul>
+     <li><b>Espanha:</b> Colombo chegou às Caraíbas em 1492, Cortés desembarcou no México em 1519 e Pizarro no Peru em 1532.</li>
+     <li><b>Portugal:</b> Cabral chegou ao Brasil em 1500. A terra ganhou o nome do pau-brasil, árvore que dava uma tinta vermelha; depois veio o açúcar e, no fim do século XVII, o ouro.</li>
+     <li><b>Inglaterra, França e Países Baixos</b> ocuparam a América do Norte e as Caraíbas a partir do século XVII; os neerlandeses dominaram Pernambuco de 1630 a 1654.</li>
+     <li><b>Epidemias:</b> a varíola, o sarampo e a gripe mataram grande parte da população nativa em menos de um século, muitas vezes antes de os próprios europeus chegarem.</li>
+    </ul>
+    <p class="sub">No jogo: Tenochtitlan é fundada em 1325, a Tripla Aliança forma-se em 1428, Pachacútec lança a expansão inca em 1438, a Grande Lei da Paz une os Haudenosaunee em 1450, Colombo desembarca em 1492, Cabral em 1500, Cortés em 1519, a varíola espalha-se a partir de 1520, Pizarro desembarca em 1532, a prata de Potosí é descoberta em 1545, os franceses instalam-se na Guanabara em 1555, Jamestown é fundada em 1607 e Québec em 1608, os neerlandeses tomam Pernambuco em 1630, a Revolta Pueblo rebenta em 1680, descobre-se ouro em Minas Gerais em 1695 e o Tratado de Madrid fecha a partida em 1750. Os nomes das regiões no mapa mudam com o tempo: Pindorama passa a Terra de Vera Cruz e depois a Brasil.</p>
+   </div>
+  </div>
+ </div>
+</div>
+
+<script>
+{
+'use strict';
+const $=s=>document.querySelector(s);
+const SQ3=Math.sqrt(3),LONC=-80,XMIN=-35.2,LAT1=52.6,S=0.42,COLS=111,ROWS=173,N=COLS*ROWS;
+let sd=4090211;const srnd=()=>(sd=sd*16807%2147483647)/2147483647;
+const R=Math.random;
+const P=s=>s.trim().split(/\s+/).map(p=>p.split(',').map(Number));
+const cosd=a=>Math.cos(a*Math.PI/180);
+/* sinusoidal projection centred on 80°W; one map unit = one degree of latitude */
+const MP=(lon,lat)=>[(lon-LONC)*cosd(lat)-XMIN,LAT1-lat];
+
+/* ---------- geography ---------- */
+/* the whole continent, clockwise from the north-west corner (north of the map edge) */
+const AM=P(`-129,57 -54,57 -55.7,52.3 -57.1,51.5 -58.8,51.1 -60.2,50.25 -63,50.25 -66.4,50.2 -67.6,49.4 -68.6,48.9 -69.9,48.1 -70.6,47.4 -70.2,47.25 -69.3,47.9 -68.3,48.5 -67,49.1 -65.4,49.25 -64.3,48.85 -64.7,48.1 -65.7,48 -64.8,47.7 -64.7,46.9 -64.1,46.3 -63.8,45.95 -62.5,45.65 -61.4,45.6 -61.6,46.3 -61,46.9 -60.4,47 -59.9,46.2 -60.8,45.6 -61.4,45.3 -62.7,44.85 -63.6,44.5 -64.6,44.1 -65.6,43.5 -66.1,43.85 -66,44.6 -64.9,45 -64.3,45.4 -64.8,45.7 -65.8,45.3 -66.9,45 -67.3,44.6 -68.8,44.3 -69.8,43.8 -70.3,43.6 -70.6,42.95 -70.95,42.45 -70.7,42 -70.5,41.8 -70,42.05 -69.95,41.65 -70.6,41.55 -71.4,41.45 -72.4,41.25 -73.6,41 -74,40.65 -73.95,40.3 -74.1,39.75 -74.95,38.95 -75.5,39.4 -75.15,38.8 -75.05,38.4 -75.6,37.6 -75.95,37.15 -76,36.9 -75.9,36.5 -75.5,35.25 -76.5,34.65 -77.9,33.85 -78.9,33.6 -79.9,32.7 -80.7,32.25 -81.15,31.8 -81.45,30.9 -81.4,30.2 -81,29.2 -80.55,28.4 -80.1,27 -80.05,26 -80.4,25.2 -81.1,25.15 -81.75,25.9 -82.15,26.7 -82.7,27.7 -82.75,28.8 -83.6,29.85 -84.4,29.95 -85.35,29.7 -86.4,30.35 -87.6,30.25 -88.4,30.4 -89.4,30.25 -89.3,29.15 -90.3,29.05 -91.5,29.45 -92.6,29.6 -93.8,29.7 -94.8,29.3 -95.6,28.75 -96.6,28.3 -97.25,27.6 -97.4,26.8 -97.15,25.95 -97.55,24.8 -97.75,23 -97.8,22.2 -97.35,21 -96.85,20.3 -96.4,19.6 -96.1,19.15 -95.25,18.7 -94.45,18.15 -93.4,18.4 -92.4,18.6 -91.85,18.6 -91.4,18.85 -90.8,19.2 -90.6,19.8 -90.4,20.85 -90,21.2 -89,21.4 -88.1,21.6 -87.1,21.55 -86.8,21.1 -86.95,20.6 -87.45,20.15 -87.55,19.4 -87.75,18.6 -88.25,17.4 -88.4,16.4 -88.9,15.9 -88.35,15.7 -87.4,15.85 -85.9,15.95 -84.6,15.85 -83.35,15.2 -83.2,14.3 -83.5,12.9 -83.7,11.6 -83.6,10.9 -83,10 -82.2,9.3 -81.3,8.85 -80.3,9.2 -79.6,9.6 -78.6,9.45 -77.7,8.75 -77.3,8.25 -76.85,8 -76.8,8.6 -76.3,9.3 -75.6,10.2 -75.45,10.6 -74.85,11.05 -74.2,11.3 -73.2,11.3 -72.3,11.85 -71.95,12.4 -71.15,12.1 -71.3,11.75 -71.65,11 -70.5,11.3 -70.2,11.6 -69.95,12.15 -69.75,11.45 -68.7,11.45 -68.35,10.85 -68,10.5 -66.9,10.6 -66.1,10.6 -65.2,10.1 -64.6,10.15 -64.2,10.55 -63.4,10.7 -62,10.7 -62.3,10.55 -62.6,10.2 -62,10.1 -61.6,9.75 -60.9,8.65 -59.95,8.35 -59.1,7.6 -58.3,6.9 -57.2,6 -55.9,5.95 -54.2,5.8 -53.4,5.55 -52.3,4.9 -51.6,4.2 -51.1,3.1 -50.6,1.9 -49.9,1.65 -50,0.9 -50.65,0.2 -51.1,-0.3 -51.4,-1 -51,-1.9 -50.2,-2 -49.4,-1.95 -48.85,-1.55 -48.5,-1.45 -48.2,-0.9 -47.8,-0.6 -46.9,-0.85 -46,-1.1 -45.3,-1.6 -44.6,-2.3 -44.3,-2.55 -43.6,-2.4 -42.6,-2.75 -41.5,-2.9 -40.4,-2.8 -39.6,-3 -38.5,-3.7 -37.3,-4.6 -36.2,-5.05 -35.3,-5.2 -35.05,-6 -34.8,-7.15 -34.85,-8 -35.15,-8.9 -35.7,-9.6 -36.4,-10.45 -37.05,-11 -37.65,-11.8 -38.2,-12.7 -38.55,-13.05 -38.95,-13.6 -39,-14.8 -39.05,-16.3 -39.2,-17.7 -39.65,-18.6 -39.75,-19.6 -40.25,-20.3 -40.95,-21.3 -41.05,-22 -42,-22.95 -43.15,-22.98 -44.3,-23.05 -44.9,-23.4 -45.4,-23.8 -46.35,-24 -47.4,-24.65 -48.1,-25.4 -48.55,-26.2 -48.6,-27.3 -48.75,-28.5 -49.8,-29.4 -50.4,-30.3 -51.1,-31.2 -52,-32.1 -52.6,-33 -53.4,-33.75 -54.15,-34.6 -54.95,-34.95 -55.9,-34.85 -56.65,-34.75 -57.55,-34.45 -58.4,-33.9 -58.5,-34.5 -57.5,-35.3 -57.15,-36 -56.7,-36.35 -57.15,-37.1 -57.6,-38.1 -58.7,-38.6 -60.2,-38.95 -61.6,-38.95 -62.2,-38.8 -62.3,-39.4 -62.1,-40.5 -62.9,-41 -64.5,-40.8 -65.1,-41.1 -65,-42 -64.4,-42.3 -63.6,-42.6 -64.2,-42.9 -64.75,-43.3 -65.25,-44.3 -65.6,-45 -66.9,-45.1 -67.6,-46 -67.4,-46.6 -66.1,-47.1 -65.9,-47.8 -67.4,-49.1 -67.8,-50.1 -69,-50.6 -69.1,-51.6 -68.4,-52.35 -69.3,-52.5 -70.9,-53.15 -71.3,-53.9 -72.3,-53.3 -73.5,-52.8 -74.5,-52 -75.3,-50.5 -75.5,-48.6 -75.6,-46.9 -74.6,-46 -74.2,-44.5 -72.9,-43.6 -72.8,-42.4 -72.9,-41.6 -73.7,-41.8 -73.9,-40.7 -73.5,-39.5 -73.4,-38.6 -73.6,-37.6 -73.2,-36.9 -72.8,-36.3 -72.4,-35.5 -72,-34.6 -71.7,-33.6 -71.6,-32.6 -71.5,-31 -71.35,-30 -71.4,-29 -71.05,-27.6 -70.75,-26.3 -70.5,-25 -70.45,-23.6 -70.3,-22.3 -70.15,-21 -70.3,-18.4 -71,-17.8 -72.1,-17 -73.3,-16.3 -74.5,-15.6 -75.4,-14.9 -76,-14.3 -76.25,-13.6 -76.75,-12.7 -77.15,-12.05 -77.65,-11 -78.25,-10 -78.65,-9.1 -79.05,-8.15 -79.6,-7.2 -80,-6.65 -80.9,-6 -81.2,-5.2 -81.3,-4.65 -80.85,-3.9 -80.3,-3.4 -79.95,-2.75 -80.3,-2.45 -80.85,-2.2 -80.95,-1.45 -80.5,-0.6 -80.05,0.05 -80.05,0.85 -79.4,1.05 -78.85,1.7 -78.2,2.6 -77.55,3.4 -77.25,4 -77.45,5.5 -77.35,6.6 -77.9,7.2 -78.4,8.4 -79,8.95 -79.55,8.95 -80,8.45 -80.4,8 -80.15,7.45 -80.9,7.25 -81.6,7.8 -82.4,8.25 -82.9,8.1 -83.5,8.45 -83.7,9 -84.6,9.6 -85.2,9.9 -85.85,10.4 -85.75,11 -86.5,11.75 -87.3,12.75 -87.6,13.15 -88.4,13.2 -89.4,13.5 -90.6,13.9 -91.6,14.1 -92.3,14.55 -93.4,15.6 -94.3,16.15 -95.2,16.15 -96,15.7 -96.6,15.65 -97.7,16 -98.6,16.4 -99.9,16.8 -101,17.25 -101.9,17.9 -102.6,18 -103.5,18.35 -104.3,19.05 -105,19.5 -105.6,20.4 -105.3,20.85 -105.25,21.5 -105.7,22.4 -106.4,23.2 -107.2,24.2 -107.9,24.9 -108.6,25.5 -109.4,26 -109.5,26.8 -110.3,27.4 -110.9,27.9 -111.7,28.6 -112.2,29.3 -112.8,30.1 -113.15,31 -113.6,31.4 -114.8,31.75 -114.75,31 -114.4,30.1 -113.6,29.2 -113,28.4 -112.4,27.5 -111.8,26.6 -111.3,25.7 -110.75,24.8 -110.3,24.2 -109.75,23.6 -109.9,22.9 -110.3,23.4 -111,24.1 -111.95,24.65 -112.15,25.6 -112.7,26.4 -113.55,26.85 -114.1,27.4 -114.95,27.75 -114.25,28.1 -114.3,28.9 -115.1,29.5 -115.8,30.4 -116.3,31 -116.65,31.85 -117.15,32.65 -117.35,33.2 -117.9,33.6 -118.4,33.75 -118.55,34.03 -119.3,34.3 -120,34.45 -120.6,34.55 -120.65,35.1 -121,35.6 -121.9,36.3 -121.85,36.65 -122.4,37.2 -122.5,37.8 -123,38 -123.7,38.9 -123.8,39.7 -124.4,40.4 -124.1,41 -124.2,42 -124.55,42.85 -124.1,43.8 -124.05,45 -123.95,46.2 -124.1,46.9 -124.6,47.9 -124.7,48.4 -123.9,48.15 -123.1,48.1 -122.4,47.25 -122.35,47.8 -122.5,48.4 -122.8,48.9 -123.2,49.25 -123.9,49.7 -124.8,50.1 -125.4,50.4 -126.5,50.8 -127.5,51.1 -127.9,51.7 -128.2,52.4 -129,53.5`);
+const ISL=[
+ "-128.4,50.8 -127.3,50 -126.4,49.4 -125.4,48.9 -124.4,48.55 -123.35,48.3 -123.3,48.7 -123.9,49.2 -124.8,49.75 -125.4,50.3 -126.6,50.6 -127.9,51",
+ "-59.4,47.65 -58.9,48.45 -58.4,49.1 -57.9,49.95 -57.4,50.6 -56.4,51.4 -55.5,51.6 -55.7,50.6 -56.1,50.1 -55.4,49.6 -54.2,49.6 -53.5,49.25 -53,48.5 -52.6,47.6 -52.8,46.75 -53.6,46.65 -54.2,47.3 -55.1,46.9 -55.9,47.2 -56.1,47.65 -58.4,47.65",
+ "-84.95,21.85 -84.3,22.6 -83.4,22.9 -82.4,23.15 -81.1,23.1 -80.2,23.05 -79.1,22.5 -78,22.25 -77.2,21.65 -76.1,21.15 -75,20.7 -74.15,20.25 -74.7,19.95 -75.7,19.95 -76.9,19.9 -77.7,19.85 -77.2,20.4 -77.6,20.75 -78.5,21.3 -79.4,21.6 -80.6,21.9 -81.6,22.15 -82.6,22.65 -83.6,22.15 -84.4,21.85",
+ "-74.45,18.45 -73.6,18.25 -72.6,18.2 -71.6,17.75 -71.4,17.65 -71.05,18.2 -70.2,18.25 -69.4,18.4 -68.4,18.55 -68.8,18.95 -69.6,19.1 -69.25,19.3 -69.9,19.65 -70.8,19.85 -71.75,19.75 -72.8,19.95 -73.45,19.75 -72.7,19.1 -73.3,18.55 -74.45,18.55",
+ "-67.25,18.5 -65.6,18.4 -65.6,17.95 -67.2,17.95",
+ "-78.35,18.35 -77.4,18.5 -76.3,18.2 -76.2,17.9 -77,17.75 -77.8,17.85",
+ "-61.9,10.85 -60.9,10.85 -61,10.05 -61.95,10.1",
+ "-50,-0.05 -49,-0.1 -48.4,-0.35 -48.45,-0.95 -48.85,-1.25 -49.6,-1.75 -50.5,-1.75 -50.85,-1.1 -50.65,-0.4",
+ "-68.6,-52.65 -67.3,-53.5 -66,-54.3 -65.2,-54.65 -66.5,-55.05 -68.6,-55 -70.3,-55.1 -72,-54.6 -73.5,-53.6 -72.6,-53.4 -71.6,-54.1 -70.3,-53.7 -69.6,-53.3",
+ "-74.2,-41.8 -73.5,-41.8 -73.4,-43.4 -74.4,-43.3"
+].map(P);
+const LANDP=[AM,...ISL];
+/* lakes cut out of the land: they become coastal waters */
+const LAKES=[
+ "-92.1,46.75 -90.6,46.6 -89,46.85 -87.6,46.45 -86.5,46.45 -85,46.75 -84.6,46.5 -84.8,47.4 -85.8,47.9 -86.8,48.8 -88.3,48.75 -89.4,48 -90.8,47.4",
+ "-87.85,41.65 -86.75,41.8 -86.25,42.9 -86.45,44 -85.85,45 -84.8,45.8 -85.6,46.05 -86.6,45.9 -87.6,45.1 -87.85,43.5",
+ "-84.75,45.85 -83.6,46.1 -81.6,46.05 -80.4,45.6 -79.85,44.75 -80.6,44.6 -81.4,44.6 -81.7,43.6 -82.45,43.05 -82.6,43.9 -83.4,44.1 -83.3,44.95 -84.1,45.6",
+ "-83.45,41.7 -82.5,41.4 -81.6,41.55 -80.4,42.05 -79,42.8 -79.8,42.85 -81,42.65 -82.4,42",
+ "-79.8,43.25 -78.7,43.35 -76.8,43.3 -76.15,43.55 -76.3,44.15 -77.6,43.95 -79.4,43.7",
+ "-96.9,50.35 -96.2,51.5 -97,53.2 -98.9,53.6 -99.3,53 -98,51.8 -97.3,50.4",
+ "-86,11.95 -85.4,12.15 -84.85,11.6 -84.9,11.15 -85.6,11 -85.9,11.4",
+ "-69.95,-15.25 -69.4,-15.2 -68.7,-15.95 -68.9,-16.5 -69.5,-16.15 -70.05,-15.6",
+ "-71.85,10.8 -71.45,10.85 -71,10 -71.3,9.1 -71.95,9.2 -72.05,10"
+].map(P);
+/* small islands: the tile nearest each point becomes land */
+const ISLETS=P("-77.35,25.05 -77.9,24.5 -77.1,26.5 -78.5,26.6 -76.2,24.3 -75.2,23.4 -74.5,24.05 -73.6,21.1 -71.8,21.8 -82.8,21.7 -81.25,19.3 -64.75,18.35 -63.05,18.2 -62.75,17.3 -61.8,17.1 -61.55,16.25 -61.35,15.4 -61,14.65 -60.98,13.9 -61.2,13.25 -61.7,12.1 -59.55,13.15 -60.7,11.25 -69.97,12.5 -68.95,12.15 -63.9,11 -86.9,20.4 -64.75,32.3 -91.15,-0.75 -90.35,-0.65 -89.5,-0.85 -78.85,-33.6 -109.35,-27.12 -59,-51.75 -60,-51.75 -58.4,-51.4 -63.4,49.45 -62.2,49.4 -63.6,46.4 -62.6,46.3 -64.3,-54.8");
+const MTN=[
+ {p:"-128,53.5 -125.5,51 -123.2,49.6"},{p:"-121.4,49.5 -121.6,47 -121.9,44.5 -122.2,42"},{p:"-122,40.6 -120.5,38.8 -118.8,36.6 -118.2,35.4"},
+ {p:"-117,52.5 -115,50 -113.5,48.2 -112.8,46.5 -110.8,45 -110.2,43.5 -109.2,42.3"},{p:"-107.5,41 -106.2,39.6 -106,38 -105.6,36.3"},{p:"-111.7,42 -111.6,40.2 -111.9,39"},
+ {p:"-109.2,31 -108,28.5 -106.3,25.5 -105,23 -104.2,21.6"},{p:"-101.5,26 -100.2,23.8 -99.4,21.8"},{p:"-98.65,18.95 -98.6,19.2"},{p:"-97.3,19 -97.25,19.1"},
+ {p:"-102,18.4 -100,17.5 -98.2,17.1"},{p:"-93.5,16 -92.2,15.4"},{p:"-85.2,10.9 -83.8,9.8 -82.6,8.9"},
+ {p:"-75.6,6.5 -75.4,4.8 -76.2,2.5 -77.3,1"},{p:"-77.6,0.5 -78.5,-1.5 -79,-3.5 -79.2,-5.5 -78.2,-7.5 -77.3,-9.5 -76.2,-11.5 -75,-12.8 -73.5,-14.3 -71.6,-15.6 -70.4,-17"},
+ {p:"-71,-13.9 -69.5,-14.8 -68.2,-16 -67.2,-17.4 -66.2,-19 -65.6,-21 -65.4,-23"},
+ {p:"-70.4,-17 -69.2,-19 -68.4,-21.5 -68.2,-23.5 -68.6,-26.5 -69.6,-29 -70.1,-31.5 -70,-33.5 -70.4,-35.5 -71,-37.5 -71.6,-40 -71.9,-42.5 -72.5,-45.5 -73.2,-48.5 -73.3,-51 -72.5,-52.5"},
+ {p:"-71.9,7.9 -70.5,9"},{p:"-62,5.3 -60.8,5.1"},{p:"-73.8,10.85 -73.4,10.9"},{p:"-83.9,35.4 -82.6,35.9"},
+ {p:"-92,15.1 -90.6,14.6 -89.3,14.4",h:1},{p:"-72.4,7.6 -73.2,6 -74.1,5.2 -75.2,3",h:1},{p:"-76.2,7 -76.8,4.6",h:1},{p:"-69.8,-15.8 -68,-18.5 -67.3,-21 -66.8,-23.5",h:1},
+ {p:"-69,10.2 -66,10.3 -64.2,10.2",h:1},{p:"-64.5,4 -62,5 -59.5,4.5 -57,2.5",h:1},
+ {p:"-85,34 -83.5,35.5 -81.5,36.7 -79.5,38.5 -77.8,40.2 -76,41.4 -74.5,42.2 -73.2,44.2 -71.4,44.6",h:1},{p:"-94,36.2 -92,37",h:1},{p:"-103.8,43.6 -103.5,44.4",h:1},{p:"-112.2,36.3 -110,37 -108.6,36.2",h:1},
+ {p:"-49,-25.8 -46.8,-23.8 -44.8,-23 -42.5,-22.4",h:1},{p:"-46.4,-22.6 -44.5,-22.2 -42.8,-20.5",h:1},{p:"-43.8,-20.5 -43.3,-17 -42.5,-13.5 -41.5,-11",h:1},{p:"-49.5,-16 -47.8,-15.5",h:1},
+ {p:"-64.6,-30.5 -64.9,-33",h:1},{p:"-77,20.05 -76,20.1",h:1},{p:"-71.6,19 -70.4,19",h:1},{p:"-66.8,18.2 -66,18.2",h:1},{p:"-76.8,18.1 -76.6,18.1",h:1},
+ {p:"-104,19.6 -101.8,19.4 -100.2,19.3",h:1},{p:"-97.8,17.6 -96.5,17.4 -95.8,17",h:1},{p:"-99,20.8 -97.8,19.8",h:1}
+].map(m=>({h:m.h,p:P(m.p).map(([lo,la])=>MP(lo,la))}));
+function inPoly(x,y,p){let a=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)a=!a}return a}
+function segD(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?((px-ax)*dx+(py-ay)*dy)/l:0;t=Math.max(0,Math.min(1,t));const x=ax+t*dx-px,y=ay+t*dy-py;return Math.sqrt(x*x+y*y)}
+const NG=[];for(let i=0;i<900;i++)NG.push(srnd());
+function noise(c,r){const x=c/4,y=r/4,x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0,g=(a,b)=>NG[(b%30)*30+(a%30)],sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);return(g(x0,y0)*(1-sx)+g(x0+1,y0)*sx)*(1-sy)+(g(x0,y0+1)*(1-sx)+g(x0+1,y0+1)*sx)*sy}
+
+const DEEP=0,COAST=1,GRASS=2,PLAINS=3,FOREST=4,HILLS=5,MOUNT=6,DESERT=7;
+let LANG='pt';try{const l=localStorage.getItem('brasilia-lang');LANG=l==='en'||l==='pt'?l:(typeof navigator!=='undefined'&&navigator.language&&!/^pt/i.test(navigator.language))?'en':'pt'}catch(e){}
+const L=(pt,en)=>LANG==='en'?en:pt;
+const bi=(o,k,en)=>{const pt=o[k];Object.defineProperty(o,k,{get:()=>LANG==='en'?en:pt,enumerable:true,configurable:true})};
+function both(fn){const o=LANG;try{LANG='pt';const pt=fn();LANG='en';const en=fn();return{pt,en}}finally{LANG=o}}
+const tx=m=>m==null?'':typeof m==='string'?m:(m[LANG]||m.pt||'');
+const TERN=['Mar alto','Águas costeiras','Prado','Planície','Floresta','Colinas','Montanha','Deserto'];
+['Open sea','Coastal waters','Grassland','Plains','Forest','Hills','Mountains','Desert'].forEach((e,i)=>bi(TERN,i,e));
+const YLD=[[0,0,0],[1,0,2],[2,0,1],[1,1,1],[1,2,0],[1,2,0],[0,1,0],[0,1,0]];
+const MOVC=[99,1,1,1,2,2,3,1];
+const DEFM=[1,.6,1,1,1.25,1.5,2,1];
+const TCOL=['#173f5c','#2a6a8a','#8fa653','#c3ab66','#3f6a33','#a38a58','#867868','#ddc38b'];
+
+const T=[];
+for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const x=SQ3*S*(c+.5*(r&1))+SQ3*S/2,y=S+1.5*S*r,lat=LAT1-y;T.push({i:T.length,c,r,x,y,lon:LONC+(x+XMIN)/cosd(lat),lat,ter:DEEP,land:false,v:.5})}
+const DIRS=[[[1,0],[0,-1],[-1,-1],[-1,0],[-1,1],[0,1]],[[1,0],[1,-1],[0,-1],[-1,0],[0,1],[1,1]]];
+const EDGE=[[0,1],[5,0],[4,5],[3,4],[2,3],[1,2]];
+const NB=T.map(t=>{const o=[];DIRS[t.r&1].forEach(([dc,dr],d)=>{const c=t.c+dc,r=t.r+dr;if(c>=0&&c<COLS&&r>=0&&r<ROWS)o.push([d,r*COLS+c])});return o});
+const QX=new Float32Array(T.length),QR=new Int16Array(T.length);for(const t of T){QX[t.i]=t.c-(t.r-(t.r&1))/2;QR[t.i]=t.r}
+function hd(a,b){const dx=QX[a]-QX[b],dz=QR[a]-QR[b],s=dx+dz;return Math.max(dx<0?-dx:dx,dz<0?-dz:dz,s<0?-s:s)}
+const RC=new Map();
+function ring(t,r){const k=t*8+r;let v=RC.get(k);if(v)return v;const seen=new Set([t]);let fr=[t];for(let d=0;d<r;d++){const nx=[];for(const a of fr)for(const[,b]of NB[a])if(!seen.has(b)){seen.add(b);nx.push(b)}fr=nx}v=[...seen];RC.set(k,v);return v}
+/* squared map distance from a tile to a lon,lat point */
+const d2=(t,lon,lat)=>{const[x,y]=MP(lon,lat);return(t.x-x)**2+(t.y-y)**2};
+
+for(const t of T)t.land=LANDP.some(p=>inPoly(t.lon,t.lat,p))&&!LAKES.some(p=>inPoly(t.lon,t.lat,p));
+for(const[lo,la]of ISLETS){let b=0,bd=1e9;for(const t of T){const d=d2(t,lo,la);if(d<bd){bd=d;b=t.i}}T[b].land=true}
+/* distance (in hexes) from each land tile to the nearest water */
+const DS=new Int16Array(N).fill(99);{let q=[];for(const t of T)if(!t.land){DS[t.i]=0;q.push(t.i)}while(q.length){const nx=[];for(const a of q)for(const[,b]of NB[a])if(DS[b]>DS[a]+1){DS[b]=DS[a]+1;nx.push(b)}q=nx}}
+/* longitude of the Andes crest by latitude, south of 3°N */
+const AND=[[3,-76.8],[0,-78.3],[-3,-79],[-5,-79.3],[-8,-77.8],[-10,-77],[-12,-75.8],[-14,-73.2],[-16,-71.2],[-18,-69.6],[-20,-68.9],[-23,-67.8],[-27,-68.6],[-30,-69.9],[-33,-70],[-36,-70.6],[-39,-71.3],[-42,-71.8],[-46,-72.6],[-50,-73.3],[-57,-71]];
+function andes(la){for(let k=0;k<AND.length-1;k++){const[a,x]=AND[k],[b,y]=AND[k+1];if(la<=a&&la>=b)return x+(y-x)*(a-la)/(a-b)}return la>3?-76.8:-71}
+/* climate zones: the terrain of a lowland tile */
+function zone(lo,la,an,ds,n){
+ const F=FOREST,G2=GRASS,PL=PLAINS,D=DESERT,def=()=>n<.32?F:n>.56?PL:G2;
+ if(la<3){
+  if(la>-29&&la<-3.5&&lo<an-.35)return n>.82?PL:D;              // coast of Peru, Atacama
+  if(la<=-37.5&&lo<an)return n<.78?F:G2;                          // southern Chile
+  if(la<=-39&&lo>an+.8)return n>.5?D:PL;                          // Patagonia
+  if(la<-23&&lo>an+.6&&lo<-63.5)return n>.55?D:PL;                // Monte, Cuyo
+  if(la<-29&&lo>=-63.5)return n<.62?G2:PL;                        // Pampas
+  if(la<-5&&la>-30&&ds<=3&&lo>-55)return n<.7?F:PL;               // Atlantic forest
+  if(la<-2.5&&la>-11.5&&lo>-44.5)return n>.74?D:PL;               // caatinga
+  if(la<=-11.5&&la>-24&&lo>-60&&lo<-41)return n<.25?F:n>.45?PL:G2; // cerrado
+  if(la<=-16&&la>-30&&lo<=-57&&lo>an+1)return n<.35?F:PL;         // Chaco
+  if(la>-12.5&&lo>an+.9&&lo<-44.5)return n<.85?F:G2;              // Amazon
+  if(la<=-12.5&&la>-17&&lo<=-60&&lo>an+.9)return n<.5?F:G2;       // Mojos, Chiquitos
+  return def();
+ }
+ if(la<12.5){
+  if(la>4&&la<10.5&&lo>-73&&lo<-62.5)return n<.55?G2:PL;          // Llanos
+  if(lo>-62.5&&lo<-50&&la>=1)return n<.8?F:G2;                     // Guianas
+  if(la>11.2&&lo>-73&&lo<-70.5)return n>.4?D:PL;                   // Guajira
+  if(lo<-76.4&&la<8.5)return n<.8?F:G2;                            // Chocó
+  if(lo<-77&&lo>-86)return n<.68?F:G2;                             // isthmus
+  return def();
+ }
+ if(la<18.6&&lo>-94.5&&lo<-82)return n<.66?F:G2;                 // Mesoamerican lowlands
+ if(la>=18.6&&la<21.8&&lo>-92&&lo<-86)return n<.42?F:PL;         // Yucatán
+ if(lo<-109&&la<32.6)return n<.78?D:PL;                          // Baja California
+ if(la>=26&&la<33&&lo>-115&&lo<-108)return n<.72?D:PL;           // Sonora
+ if(la>=24&&la<32&&lo>=-108&&lo<-101)return n>.48?D:PL;          // Chihuahua
+ if(la>=32&&la<37&&lo>-118&&lo<-109)return n<.66?D:PL;           // Mojave, Arizona
+ if(la>=37&&la<43.5&&lo>-120&&lo<-111.5)return n>.42?D:PL;       // Great Basin
+ if(la>=31&&la<35&&lo>=-109&&lo<-103)return n>.52?D:PL;          // New Mexico
+ if(la>=35&&la<39&&lo>=-111.5&&lo<-105.5)return n>.62?D:PL;      // Colorado plateau
+ if(lo<-120.5&&la>=41)return n<.74?F:G2;                          // Northwest Coast
+ if(lo<-118&&la>=33.5&&la<41)return n<.3?F:n>.6?PL:G2;            // California
+ if(lo>=-120.5&&lo<-105&&la>=39)return n<.36?F:PL;                // plateau and Rocky basins
+ if(lo>=-105&&lo<-96.5&&la>=26)return n>.36?PL:G2;                // Great Plains
+ if(lo>=-96.5&&lo<-92&&la>=36)return n<.3?F:n<.7?G2:PL;           // prairie
+ if(lo>=-96.5&&lo<-92&&la>=26)return n<.45?F:G2;                  // east Texas, Louisiana
+ if(lo>=-92&&la>=29)return n<(la>45?.68:.52)?F:n>.64?PL:G2;       // Eastern Woodlands
+ if(lo>=-92&&la>=24.5)return n<.35?F:G2;                          // Florida
+ if(la<24.5&&lo>-86)return n<.48?F:G2;                            // Caribbean islands
+ return def();
+}
+for(const t of T){
+ if(!t.land)continue;
+ let dm=9,hill=false;
+ for(const m of MTN)for(let k=0;k<m.p.length-1;k++){const d=segD(t.x,t.y,m.p[k][0],m.p[k][1],m.p[k+1][0],m.p[k+1][1]);if(m.h){if(d<.5)hill=true}else dm=Math.min(dm,d)}
+ const n=noise(t.c,t.r)*.7+noise(t.c*2.3+7,t.r*2.3+3)*.3;
+ t.ter=dm<.36?MOUNT:(dm<.75||hill||n>.8)?HILLS:zone(t.lon,t.lat,andes(t.lat),DS[t.i],n);t.v=n;
+}
+{const d1=new Set();for(const t of T)if(!t.land&&NB[t.i].some(([,j])=>T[j].land))d1.add(t.i);
+ for(const t of T)if(!t.land&&(d1.has(t.i)||NB[t.i].some(([,j])=>d1.has(j))))t.ter=COAST;}
+const COASTAL=T.map(t=>t.land&&NB[t.i].some(([,j])=>!T[j].land));
+
+/* ---------- rules ---------- */
+const EUT=['arco','laminas','estradas','comercio','sacerdocio','engenharia','navegacao','cartografia','metalurgia','cavalos','polvora','codigo'];
+const FD={
+ mex:{n:'Mexicas',col:'#e8572e',lead:'Tenoch',trait:'Guerras floridas: +25% de ataque e +50% de saque; em 1325 fundam Tenochtitlan e em 1428 formam a Tripla Aliança.',uu:{base:'lanceiros',n:'Guerreiros Águia',a:5,d:4},tech:['laminas','sacerdocio']},
+ may:{n:'Maias',col:'#2e9e6b',lead:'Hunac Ceel',trait:'Astrónomos e escribas: +2 ciência em cada cidade; em 1450 a liga de Mayapán desfaz-se e as cidades além de cinco tornam-se independentes.',uu:{base:'arqueiros',n:'Holkan',a:3,d:5},tech:['sacerdocio','comercio','arco']},
+ inc:{n:'Incas',col:'#e8b923',lead:'Manco Cápac',trait:'Filhos do Sol: colinas e montanhas custam só 1 de movimento; em 1438 Pachacútec lança a expansão do Tawantinsuyu.',uu:{base:'arqueiros',n:'Fundibulários',a:4,d:4},tech:['estradas','laminas']},
+ chi:{n:'Chimus',col:'#8c5a2b',lead:'Ñancen Pinco',trait:'Senhores de Chan Chan: começam com Canais de irrigação e ganham +1 ouro nas águas costeiras.',uu:{base:'lanceiros',n:'Guerreiros de Chimor',a:4,d:4},tech:['irrigacao','comercio']},
+ mis:{n:'Mississipianos',col:'#7d4fb0',lead:'O Grande Sol de Cahokia',trait:'Construtores de montes: +1 comida em cada prado trabalhado.',uu:{base:'arqueiros',n:'Arqueiros de Cahokia',a:3,d:4},tech:['arco']},
+ pue:{n:'Puebloanos',col:'#d98a3d',lead:'Os anciãos do Chaco',trait:'Povo das mesas: +1 comida em desertos e +50% de defesa em colinas, florestas e montanhas.',uu:{base:'arqueiros',n:'Guardas das falésias',a:2,d:5},tech:['arco','engenharia']},
+ hau:{n:'Haudenosaunee',col:'#c25b8a',lead:'O conselho de Onondaga',trait:'Guerreiros da floresta: +1 produção em cada floresta trabalhada; em 1450 a Grande Lei da Paz une as Cinco Nações.',uu:{base:'milicia',n:'Guerreiros Mohawk',a:4,d:3,m:2},tech:['arco']},
+ tai:{n:'Taínos',col:'#25c2b5',lead:'Os caciques de Ayiti',trait:'Povo das canoas: começam com Canoas oceânicas, +1 ouro nas águas costeiras e +25% de defesa nas cidades costeiras.',uu:{base:'milicia',n:'Guerreiros de macana',a:3,d:3},tech:['navegacao','comercio']},
+ tup:{n:'Tupis',col:'#7ac143',lead:'O morubixaba de Kirimurê',trait:'Senhores da mata atlântica: +50% de defesa em colinas, florestas e montanhas e +25% de ataque a partir de casas costeiras.',uu:{base:'arqueiros',n:'Guerreiros Tupinambás',a:3,d:4,m:2},tech:['arco','navegacao']},
+ tap:{n:'Tapajós',col:'#b03a5b',lead:'Os senhores do Tapajós',trait:'Povo do grande rio: +1 comida em cada floresta trabalhada; as flechas de curare dão 4 de ataque aos seus arqueiros.',uu:{base:'arqueiros',n:'Arqueiros de curare',a:4,d:4},tech:['arco','navegacao']},
+ mui:{n:'Muíscas',col:'#5ab4e5',lead:'O zipa de Bacatá',trait:'Terra do El Dorado: +2 ouro em cada cidade.',uu:{base:'lanceiros',n:'Güechas',a:4,d:5},tech:['comercio','sacerdocio']},
+ map:{n:'Mapuches',col:'#3b4fa0',lead:'Os lonkos de Arauco',trait:'Indomáveis: +25% de defesa no próprio território e +25% de ataque contra europeus; em 1553 Lautaro ensina-os a montar.',uu:{base:'lanceiros',n:'Lanceiros Mapuches',a:5,d:4},tech:['arco','laminas']},
+ esp:{eu:1,n:'Espanhóis',col:'#9d1030',lead:'Os Reis Católicos',trait:'Conquistadores: +25% de ataque contra cidades; reforços do Velho Mundo a cada 30 anos. Chegam em 1492.',uu:{base:'cavalaria',n:'Conquistadores',a:7,d:4},tech:EUT},
+ por:{eu:1,n:'Portugueses',col:'#0f5f3a',lead:'D. Manuel I',trait:'Feitorias e engenhos: +1 ouro nas águas costeiras e +25% de defesa nas cidades costeiras; reforços a cada 30 anos. Chegam em 1500.',uu:{base:'arcabuz',n:'Bandeirantes',a:8,d:5,m:2},tech:EUT},
+ ing:{eu:1,n:'Ingleses',col:'#b8c2d6',lead:'Jaime I',trait:'Colónias de povoamento: os colonos custam metade; reforços a cada 30 anos. Chegam em 1607.',uu:{base:'arcabuz',n:'Mosqueteiros',a:8,d:6},tech:EUT},
+ fra:{eu:1,n:'Franceses',col:'#1d3f8f',lead:'Henrique IV',trait:'Comércio de peles: +1 ouro em cada floresta trabalhada; reforços a cada 30 anos. Chegam em 1555 à Guanabara e em 1608 a Québec.',uu:{base:'batedores',n:'Coureurs des bois',a:5,d:3},tech:EUT},
+ hol:{eu:1,n:'Neerlandeses',col:'#f07f1a',lead:'Os Estados Gerais',trait:'Companhia das Índias Ocidentais: +1 ouro nas águas costeiras e +25% de ataque a partir de casas costeiras; reforços a cada 30 anos. Chegam em 1624.',uu:{base:'arcabuz',n:'Soldados da WIC',a:8,d:5},tech:EUT},
+ pur:{n:'Purépechas',col:'#6d8c2e',lead:'Tariácuri',trait:'Mestres do cobre: começam com Metalurgia do bronze e têm +50% de defesa em colinas, florestas e montanhas.',uu:{base:'lanceiros',n:'Guerreiros de cobre',a:5,d:4},tech:['metalurgia','laminas','arco']},
+ zap:{n:'Zapotecas',col:'#c9a0dc',lead:'O coqui de Zaachila',trait:'Povo das nuvens: +50% de defesa em colinas, florestas e montanhas.',uu:{base:'arqueiros',n:'Arqueiros Zapotecas',a:3,d:5},tech:['sacerdocio','arco']},
+ pac:{n:'Oráculo de Pachacamac',col:'#fdfdfd',lead:'Os sacerdotes de Pachacamac',trait:'Oráculo dos Andes: +3 ouro e +3 ciência na capital; os povos nativos raramente o atacam e quem o faz é amaldiçoado; cada tesouro vale o dobro dos pontos.',uu:{base:'lanceiros',n:'Guardiões do Oráculo',a:4,d:5},tech:['sacerdocio','comercio','engenharia']},
+ com:{n:'Comanches',col:'#a0522d',lead:'Os chefes comanches',trait:'Senhores dos cavalos: começam com Cavalos e têm +25% de ataque.',uu:{base:'cavalaria',n:'Cavaleiros Comanches',a:6,d:3,m:3},tech:['cavalos','arco','laminas']},
+ ind:{n:'Povos independentes',col:'#a49d90',tech:['arco','laminas','engenharia','sacerdocio']}
+};
+const PLAY=['mex','may','inc','chi','mis','pue','hau','tai','tup','tap','mui','map','esp','por','ing','fra'];
+const ALLF=[...PLAY,'ind','pur','zap','pac','com','hol'];
+const END_Y=1750;
+const ARRY={esp:1492,por:1500,ing:1607,fra:1608,hol:1624},EUL={esp:'La Isabela',por:'Porto Seguro',ing:'Jamestown',fra:'Québec'};
+const RELN=['Disco Solar do Coricancha','Balsa Dourada de Guatavita','Penacho de Quetzal','Máscara de Jade de Pakal','Espelho de Obsidiana de Tezcatlipoca','Pedra do Sol','Muiraquitã de Jade','Cinto de Wampum de Hiawatha','Tumi de Ouro de Lambayeque','Quipo Real','Urna Marajoara','Ídolo de Pachacamac','Códice Maia','Cabeça Colossal Olmeca','Lanzón de Chavín','Ídolo de Tiwanaku','Concha de Spondylus','Manto de Penas Tupinambá','Cachimbo Sagrado','Placa de Cobre do Homem-Pássaro','Poporo Quimbaya','Kero de Ouro Inca','Pena de Kukulkán','Bastão de Manco Cápac'];
+const START={
+ mex:[['Chapoltepec',-99.13,19.43],['Tlachco',-99.6,18.4]],
+ may:[['Mayapán',-89.46,20.63],['Zama',-87.43,20.21],['Champotón',-90.72,19.35]],
+ inc:[['Cusco',-71.97,-13.53]],
+ chi:[['Chan Chan',-79.07,-8.11],['Túcume',-79.85,-6.51],['Paramonga',-77.82,-10.67]],
+ mis:[['Cahokia',-90.06,38.66],['Moundville',-87.63,33],['Etowah',-84.79,34.12]],
+ pue:[['Pueblo Bonito',-107.96,36.06],['Mesa Verde',-108.46,37.3]],
+ hau:[['Onondaga',-76.15,42.95],['Ganondagan',-77.6,42.9],['Canajoharie',-74.6,42.9]],
+ tai:[['Maguana',-71.2,18.85],['Baracoa',-74.5,20.35],['Borikén',-66.4,18.3]],
+ tup:[['Kirimurê',-38.5,-12.9],['Guanabara',-43.2,-22.9],['Paranãmbuka',-34.95,-8.05]],
+ tap:[['Tapajós',-54.7,-2.43],['Marajó',-49.5,-0.9],['Coari',-63.1,-4.08]],
+ mui:[['Bacatá',-74.07,4.6],['Hunza',-73.36,5.53]],
+ map:[['Arauco',-73.3,-37.25],['Cautín',-72.6,-38.7]],
+ pur:[['Tzintzuntzan',-101.6,19.63]],
+ zap:[['Zaachila',-96.75,16.95],['Tehuantepec',-95.24,16.32]],
+ pac:[['Pachacamac',-76.9,-12.26],['Chincha',-76.13,-13.42]],
+ ind:[['Cempoala',-96.41,19.44],['Tajín',-97.38,20.45],['Tamuín',-98.78,22],['Xicalango',-91.8,18.6],['Qumarkaj',-91.16,15.02],['Cuzcatlán',-89.2,13.7],['Naco',-88.2,15.4],['Tayasal',-89.9,16.93],['Chetumal',-88.3,18.5],['Nicoya',-85.45,10.15],['Coclé',-80.4,8.45],['Comagre',-78,8.8],['Tututepec',-97.6,16.13],['Coixtlahuaca',-97.3,17.7],['Zacatula',-102.2,17.95],['Colima',-103.7,19.25],['Tonalá',-103.24,20.62],['Chametla',-105.9,22.9],['Culiacán',-107.39,24.8],['Zacatecas',-102.57,22.77],['Paquimé',-107.95,30.37],['Cócorit',-109.96,27.58],['Cochimí',-112.9,27.3],['Pericú',-110.3,24.1],['Coahuiltecos',-100.5,28.5],['Karankawa',-96.8,28.6],
+  ['Cubanacán',-79.95,22.4],['Guaniguanico',-83.5,22.4],['Xaymaca',-77.2,18.15],['Lucayo',-77.35,25.05],['Guanahani',-74.5,24.05],['Higüey',-68.7,18.6],['Kalinago',-61.35,15.4],['Cairi',-61.3,10.4],
+  ['Calusa',-81.87,26.55],['Timucua',-81.6,30.3],['Apalachee',-84.28,30.44],['Natchez',-91.4,31.55],['Caddo',-94.8,31.9],['Spiro',-94.57,35.3],['Werowocomoco',-76.9,37.5],['Secotan',-75.9,35.9],['Lenape',-75.15,40],['Massachusett',-71.06,42.36],['Penobscot',-68.8,44.8],["Mi'kma'ki",-63.6,44.7],['Stadacona',-71.21,46.81],['Hochelaga',-73.57,45.5],['Wendake',-79.6,44.6],['Bawating',-84.35,46.5],['Aztalan',-88.86,43.07],['Angel',-87.45,37.94],['Fort Ancient',-84.1,39.4],['Cofitachequi',-80.6,34.25],['Mandan',-101.4,47.3],['Arikara',-100.4,44.5],['Pawnee',-98,41.2],['Quivira',-98.2,38.3],['Assiniboine',-104,50],['Siksika',-113,50.5],['Shoshone',-112.5,43],['Ute',-109.5,40.3],['Hopi',-110.64,35.87],['Taos',-105.55,36.44],['Pueblo Grande',-111.95,33.45],['Chumash',-119.7,34.42],['Kumeyaay',-117.1,32.75],['Ohlone',-122,37.4],['Pomo',-123.2,39.1],['Yurok',-124,41.4],['Chinook',-123.8,46.2],['Duwamish',-122.3,47.6],['Klamath',-121.8,42.5],['Nimiipuu',-116.5,46.2],['Musqueam',-123.1,49.25],['Nuu-chah-nulth',-126,49.6],['Kwakwakawakw',-127.4,50.7],['Paiute',-118.5,39.5],['Beothuk',-55.5,49],['Innu',-60,51.5],['Dakota',-93.5,45],
+  ['Tairona',-73.93,11.04],['Zenú',-75.9,8.75],['Quimbaya',-75.7,4.55],['Pasto',-77.28,1.21],['Quitu',-78.5,-0.22],['Tumipampa',-79,-2.9],['Manta',-80.72,-0.95],['Tumbes',-80.45,-3.57],['Kuélap',-77.92,-6.42],['Huánuco Pampa',-76.51,-9.87],['Andahuaylas',-73.38,-13.66],['Hatunqulla',-70.2,-15.17],['Charcas',-65.26,-19.05],['Atacama',-68.2,-22.91],['Omaguaca',-65.35,-23.2],['Quilmes',-65.95,-26.47],['Copiapó',-70.33,-27.37],['Elqui',-71.25,-29.9],['Mapocho',-70.65,-33.45],['Huarpe',-68.5,-31.5],['Chilwe',-73.8,-42.5],['Huilliche',-73.1,-40.6],['Tehuelche',-65.5,-43.3],['Aónikenk',-69.2,-51.6],['Puelche',-62.3,-38.7],['Querandí',-58.45,-34.6],['Charrúa',-56,-33],["Selk'nam",-68.3,-53.8],['Comechingón',-64.2,-31.4],['Tonocoté',-64.3,-27.8],['Guaycurú',-58.5,-23],['Lambaré',-57.63,-25.3],['Guairá',-54.3,-24.2],['Tapé',-53,-29.7],['Carijó',-48.55,-27.6],['Tupiniquim',-39.1,-16.4],['Goitacá',-41.3,-21.75],['Piratininga',-46.63,-23.55],['Potiguara',-35.2,-5.8],['Tabajara',-38.55,-3.73],['Caeté',-36.6,-10.3],['Tremembé',-41.8,-2.9],['Upaon-Açu',-44.3,-2.53],['Aimoré',-40.5,-18.5],['Kayapó',-51.5,-8],['Xavante',-52,-14],['Bororo',-55.5,-16],['Omágua',-70,-3.6],['Machiparo',-66.5,-3.8],['Aruã',-50,1.6],['Manaós',-60,-3.1],['Mojos',-65,-14.8],['Chiquitos',-60.5,-16.5],['Kalinha',-53.5,5.3],['Lokono',-57.5,6],['Warao',-61.5,9],['Cumanagoto',-64.2,10.4],['Caquetío',-69.65,11.4],['Timoto-Cuica',-71.15,8.6],['Achagua',-69.5,7],['Rapa Nui',-109.35,-27.12]]
+};
+const NAMES={
+ mex:['Tlatelolco','Texcoco','Tlacopan','Xochimilco','Chalco','Cuauhnahuac','Tepeyac','Coyoacan','Oaxtepec','Tochtepec','Huaxyacac','Tepeacac','Toluca','Tlapan'],
+ may:['Uxmal','Chichén Itzá','Tulum','Cobá','Izamal','Tihó','Ekab','Calakmul','Ichkansihó','Bakhalal'],
+ inc:['Ollantaytambo','Pisac','Machu Picchu','Vilcabamba','Vilcashuamán','Tomebamba','Hatun Xauxa','Inkawasi','Incallajta','Samaipata','Tambo Colorado','Huamachuco'],
+ chi:['Pacatnamú','Farfán','Manchán','Purgatorio','Chotuna','Batán Grande','Chiquitoy','Apurlec'],
+ mis:['Kincaid','Ocmulgee','Town Creek','Winterville','Lake Jackson','Toqua','Shiloh','Parkin','Emerald','Lubbub'],
+ pue:['Aztec','Kin Kletso','Pueblo Alto','Keet Seel','Betatakin','Wupatki','Hawikuh','Pecos','Acoma','Kuaua'],
+ hau:['Kanatsiohareke','Totiakton','Gandagaro','Tionnontoguen','Oneida','Cayuga','Kanonwalohale','Onoguenhowe'],
+ tai:['Xaraguá','Marién','Maguá','Bayamo','Camagüey','Yaguana','Cayabo','Guaynía','Jagua','Yuma'],
+ tup:['Itamaracá','Ubatuba','Iguaraçu','Paraguaçu','Itaparica','Jaguaribe','Cunhaú','Ibirapuera','Igaraçu','Mboitiba'],
+ tap:['Tupinambarana','Pedreira','Caviana','Mexiana','Teso dos Bichos','Camutins','Konduri','Pacoval','Taperinha','Ipiranga'],
+ mui:['Sogamoso','Duitama','Guatavita','Zipaquirá','Fusagasugá','Chía','Funza','Tota','Ráquira','Suesca'],
+ map:['Purén','Tucapel','Lumaco','Angol','Tirúa','Nahuelbuta','Mariquina','Chol Chol','Pitrufquén','Malleco'],
+ pur:['Pátzcuaro','Ihuatzio','Zacapu','Uruapan','Taximaroa','Cuitzeo','Zinapécuaro','Tiripetío'],
+ zap:['Mitla','Lambityeco','Guiengola','Teotitlán','Juchitán','Ocotlán'],
+ pac:['Rímac','Lurín','Mala','Cañete','Huarco','Carabayllo'],
+ com:['Comanchería','Palo Duro','Llano Estacado','Cañón Blanco','Río Pecos'],
+ esp:['Santo Domingo','San Juan','La Habana','Veracruz','Panamá','Cartagena','Lima','Quito','Santafé','Asunción','Potosí','Puebla','Guadalajara','Mérida','Caracas','Trujillo'],
+ por:['Olinda','São Vicente','Ilhéus','Vitória','São Luís','Belém','Natal','Paraíba','Fortaleza','Santos','Vila Rica','Cuiabá','Colónia do Sacramento','Sergipe'],
+ ing:['Boston','Charles Town','Providence','Hartford','Annapolis','Philadelphia','Savannah','Port Royal','Bridgetown','Baltimore','Salem','New Haven'],
+ fra:['Montréal','Trois-Rivières','Port-Royal','La Nouvelle-Orléans','Détroit','Cayenne','Saint-Louis','Mobile','Biloxi','Kaskaskia'],
+ hol:['Fort Nassau','Beverwijck','Paramaribo','Zeelandia','Fort Kijkoveral','Nieuw Haarlem'],
+ ind:['Aldeia']
+};
+const UT={
+ colono:{n:'Colonos',a:0,d:1,m:1,c:40,g:'house'},
+ milicia:{n:'Guerreiros',a:2,d:2,m:1,c:15,g:'club'},
+ arqueiros:{n:'Arqueiros',a:2,d:4,m:1,c:24,t:'arco',g:'bow'},
+ lanceiros:{n:'Lanceiros',a:4,d:3,m:1,c:26,t:'laminas',g:'spear',anti:1},
+ batedores:{n:'Corredores',a:3,d:2,m:2,c:28,t:'estradas',g:'run'},
+ elite:{n:'Guerreiros de elite',a:6,d:5,m:1,c:42,t:'ordens',g:'shield'},
+ sapadores:{n:'Sapadores',a:6,d:1,m:1,c:40,t:'engenharia',g:'ladder',siege:1},
+ cavalaria:{n:'Cavalaria',a:6,d:3,m:2,c:45,t:'cavalos',g:'horse',cav:1},
+ arcabuz:{n:'Arcabuzeiros',a:8,d:5,m:1,c:60,t:'polvora',g:'gun'},
+ canhao:{n:'Canhões',a:10,d:1,m:1,c:65,t:'artilharia',g:'wheel',siege:1}
+};
+const UDESC={colono:'Funda uma nova cidade (consome 1 de população).',sapadores:'Escadas, fogo e sapa: dobro do ataque contra cidades.',canhao:'Dobro do ataque contra cidades.',lanceiros:'+50% contra cavalaria.',batedores:'Rápidos: 2 de movimento.'};
+const BT={
+ celeiro:{n:'Celeiro',c:30,d:'+1 comida; guarda metade da comida ao crescer'},
+ forja:{n:'Oficina',c:50,t:'laminas',d:'+25% produção'},
+ mercado:{n:'Mercado',c:50,t:'comercio',d:'+50% ouro'},
+ mosteiro:{n:'Templo',c:45,t:'sacerdocio',d:'+3 ciência'},
+ muralhas:{n:'Muralhas',c:40,t:'engenharia',d:'+60% defesa da guarnição'},
+ aqueduto:{n:'Socalcos e chinampas',c:60,t:'engenharia',d:'+2 comida; permite passar de 8 de população'},
+ porto:{n:'Porto',c:45,t:'navegacao',coast:1,d:'+1 comida por casa costeira trabalhada'}
+};
+const TECH=[
+ {id:'arco',n:'Arco e flecha',c:24,req:[],d:'Arqueiros'},
+ {id:'laminas',n:'Lâminas de obsidiana',c:30,req:[],d:'Lanceiros, Oficina'},
+ {id:'estradas',n:'Estradas e mensageiros',c:32,req:[],d:'Corredores'},
+ {id:'comercio',n:'Comércio de cacau',c:36,req:[],d:'Mercado'},
+ {id:'sacerdocio',n:'Calendário sagrado',c:40,req:[],d:'Templo'},
+ {id:'engenharia',n:'Arquitetura de pedra',c:55,req:['laminas'],d:'Muralhas, Socalcos e chinampas, Sapadores'},
+ {id:'navegacao',n:'Canoas oceânicas',c:50,req:['comercio'],d:'Atravessar águas costeiras, Porto'},
+ {id:'ordens',n:'Ordens guerreiras',c:75,req:['engenharia'],d:'Guerreiros de elite'},
+ {id:'metalurgia',n:'Metalurgia do bronze',c:85,req:['laminas','estradas'],d:'+1 produção em colinas trabalhadas'},
+ {id:'irrigacao',n:'Canais de irrigação',c:90,req:['engenharia'],d:'+1 comida em planícies e desertos trabalhados'},
+ {id:'codigo',n:'Escrita e quipos',c:100,req:['sacerdocio','comercio'],d:'+1 ouro e +1 ciência por cidade'},
+ {id:'cartografia',n:'Navegação oceânica',c:110,req:['navegacao'],d:'Atravessar o mar alto (2 de movimento por casa): Rapa Nui, Galápagos, Bermudas e outras ilhas longe da costa'},
+ {id:'cavalos',n:'Cavalos',c:60,req:[],y:1520,d:'Cavalaria'},
+ {id:'polvora',n:'Pólvora',c:120,req:['metalurgia'],y:1540,d:'Arcabuzeiros'},
+ {id:'artilharia',n:'Artilharia',c:150,req:['polvora','engenharia'],y:1540,d:'Canhões'}
+];
+const TBY=Object.fromEntries(TECH.map(t=>[t.id,t]));
+/* English text for the data above: the Portuguese stays the source, the getters pick by LANG */
+{
+ const fd={
+  mex:['Tenoch','Flower wars: +25% attack and +50% plunder; they found Tenochtitlan in 1325 and form the Triple Alliance in 1428.','Eagle Warriors'],
+  may:['Hunac Ceel','Astronomers and scribes: +2 science in every city; in 1450 the League of Mayapán breaks up and cities beyond five become independent.','Holkan'],
+  inc:['Manco Cápac','Children of the Sun: hills and mountains cost only 1 movement; in 1438 Pachacuti launches the expansion of Tawantinsuyu.','Slingers'],
+  chi:['Ñancen Pinco','Lords of Chan Chan: start with Irrigation canals and get +1 gold on coastal waters.','Chimor Warriors'],
+  mis:['The Great Sun of Cahokia','Mound builders: +1 food on every worked grassland.','Cahokia Archers'],
+  pue:['The elders of Chaco','People of the mesas: +1 food on deserts and +50% defence in hills, forests and mountains.','Cliff Guards'],
+  hau:['The Onondaga council','Forest warriors: +1 production on every worked forest; in 1450 the Great Law of Peace unites the Five Nations.','Mohawk Warriors'],
+  tai:['The caciques of Ayiti','Canoe people: start with Ocean canoes, +1 gold on coastal waters and +25% defence in coastal cities.','Macana Warriors'],
+  tup:['The morubixaba of Kirimurê','Lords of the Atlantic forest: +50% defence in hills, forests and mountains and +25% attack from coastal hexes.','Tupinambá Warriors'],
+  tap:['The lords of the Tapajós','People of the great river: +1 food on every worked forest; curare arrows give their archers 4 attack.','Curare Archers'],
+  mui:['The zipa of Bacatá','Land of El Dorado: +2 gold in every city.','Güecha Warriors'],
+  map:['The lonkos of Arauco','Unconquered: +25% defence in their own territory and +25% attack against Europeans; in 1553 Lautaro teaches them to ride.','Mapuche Lancers'],
+  esp:['The Catholic Monarchs','Conquistadors: +25% attack against cities; reinforcements from the Old World every 30 years. Arrive in 1492.','Conquistadors'],
+  por:['Manuel I','Trading posts and sugar mills: +1 gold on coastal waters and +25% defence in coastal cities; reinforcements every 30 years. Arrive in 1500.','Bandeirantes'],
+  ing:['James I','Settler colonies: settlers cost half; reinforcements every 30 years. Arrive in 1607.','Musketeers'],
+  fra:['Henry IV','Fur trade: +1 gold on every worked forest; reinforcements every 30 years. Arrive in Guanabara in 1555 and in Québec in 1608.','Coureurs des bois'],
+  hol:['The States General','West India Company: +1 gold on coastal waters and +25% attack from coastal hexes; reinforcements every 30 years. Arrive in 1624.','WIC Soldiers'],
+  pur:['Tariácuri','Masters of copper: start with Bronze metallurgy and have +50% defence in hills, forests and mountains.','Copper Warriors'],
+  zap:['The coqui of Zaachila','Cloud people: +50% defence in hills, forests and mountains.','Zapotec Archers'],
+  pac:['The priests of Pachacamac','Oracle of the Andes: +3 gold and +3 science in the capital; native peoples rarely attack it and whoever does is cursed; each treasure is worth double points.','Oracle Guardians'],
+  com:['The Comanche chiefs','Lords of the horse: start with Horses and have +25% attack.','Comanche Riders']
+ };
+ for(const f in fd){const[l,t,u]=fd[f];bi(FD[f],'lead',l);bi(FD[f],'trait',t);bi(FD[f].uu,'n',u)}
+ const ut={colono:'Settlers',milicia:'Warriors',arqueiros:'Archers',lanceiros:'Spearmen',batedores:'Runners',elite:'Elite warriors',sapadores:'Sappers',cavalaria:'Cavalry',arcabuz:'Arquebusiers',canhao:'Cannons'};
+ for(const k in ut)bi(UT[k],'n',ut[k]);
+ bi(UDESC,'colono','Founds a new city (uses 1 population).');bi(UDESC,'sapadores','Ladders, fire and mining: double attack against cities.');bi(UDESC,'canhao','Double attack against cities.');bi(UDESC,'lanceiros','+50% against cavalry.');bi(UDESC,'batedores','Fast: 2 movement.');
+ const bt={celeiro:['Granary','+1 food; keeps half the food when the city grows'],forja:['Workshop','+25% production'],mercado:['Market','+50% gold'],mosteiro:['Temple','+3 science'],muralhas:['Walls','+60% garrison defence'],aqueduto:['Terraces and chinampas','+2 food; lets the city grow past 8 population'],porto:['Harbour','+1 food per worked coastal hex']};
+ for(const k in bt){bi(BT[k],'n',bt[k][0]);bi(BT[k],'d',bt[k][1])}
+ const te={arco:['Archery','Archers'],laminas:['Obsidian blades','Spearmen, Workshop'],estradas:['Roads and runners','Runners'],comercio:['Cacao trade','Market'],sacerdocio:['Sacred calendar','Temple'],engenharia:['Stone architecture','Walls, Terraces and chinampas, Sappers'],navegacao:['Ocean canoes','Cross coastal waters, Harbour'],ordens:['Warrior orders','Elite warriors'],metalurgia:['Bronze metallurgy','+1 production on worked hills'],irrigacao:['Irrigation canals','+1 food on worked plains and deserts'],codigo:['Writing and quipus','+1 gold and +1 science per city'],cartografia:['Ocean navigation','Cross the open sea (2 movement per hex): Rapa Nui, the Galápagos, Bermuda and other islands far from the coast'],cavalos:['Horses','Cavalry'],polvora:['Gunpowder','Arquebusiers'],artilharia:['Artillery','Cannons']};
+ for(const k in te){bi(TBY[k],'n',te[k][0]);bi(TBY[k],'d',te[k][1])}
+}
+const NAME_EN={'Mexicas':'Mexica','Maias':'Maya','Incas':'Inca','Chimus':'Chimú','Mississipianos':'Mississippians','Puebloanos':'Puebloans','Taínos':'Taíno','Tupis':'Tupi','Tapajós':'Tapajó','Muíscas':'Muisca','Mapuches':'Mapuche','Espanhóis':'Spaniards','Portugueses':'Portuguese','Ingleses':'English','Franceses':'French','Neerlandeses':'Dutch','Purépechas':'Purépecha','Zapotecas':'Zapotecs','Oráculo de Pachacamac':'Oracle of Pachacamac','Comanches':'Comanche','Povos independentes':'Independent peoples','Império Asteca':'Aztec Empire','Império Inca':'Inca Empire','Confederação Haudenosaunee':'Haudenosaunee Confederacy','Estado do Brasil':'State of Brazil','Nova França':'New France'};
+const trN=s=>LANG==='en'&&NAME_EN[s]||s;
+const RELN_EN=['Sun Disc of the Coricancha','Golden Raft of Guatavita','Quetzal Feather Headdress','Jade Mask of Pakal','Obsidian Mirror of Tezcatlipoca','Sun Stone','Jade Muiraquitã','Hiawatha Wampum Belt','Golden Tumi of Lambayeque','Royal Quipu','Marajoara Urn','Idol of Pachacamac','Maya Codex','Olmec Colossal Head','Lanzón of Chavín','Idol of Tiwanaku','Spondylus Shell','Tupinambá Feather Mantle','Sacred Pipe','Copper Birdman Plate','Quimbaya Poporo','Golden Inca Kero','Feather of Kukulkan','Staff of Manco Cápac'];
+const relTx=n=>{n=String(n);if(LANG!=='en')return n;const cp=' (réplica)',c=n.endsWith(cp),b=c?n.slice(0,-cp.length):n,i=RELN.indexOf(b);return(i>=0?RELN_EN[i]:b)+(c?' (replica)':'')};
+const LBL_EN={'Anáhuac':'Anahuac','Império Asteca':'Aztec Empire','Nova Espanha':'New Spain','Aridoamérica':'Aridoamerica','Grande Bacia':'Great Basin','Oasisamérica':'Oasisamerica','Novo México':'New Mexico','Grandes Planícies':'Great Plains','Comanchería':'Comancheria','Mississípi':'Mississippi','Bosques do Leste':'Eastern Woodlands','Nova França':'New France','Nova Inglaterra':'New England','Virgínia':'Virginia','Nova Holanda':'New Netherland','Nova Iorque':'New York','Costa Noroeste':'Northwest Coast','Grandes Lagos':'Great Lakes','Vinlândia':'Vinland','Terra Nova':'Newfoundland','La Española':'Hispaniola','Pequenas Antilhas':'Lesser Antilles','Nova Granada':'New Granada','Amazónia':'Amazonia','Patagónia':'Patagonia','Paraguai':'Paraguay','Terra de Vera Cruz':'Land of the True Cross','Brasil':'Brazil','Malvinas':'Falklands','Terra do Fogo':'Tierra del Fuego','Araucanía':'Araucania','Califórnia':'California','Flórida':'Florida','Galápagos':'Galápagos','Minas Gerais':'Minas Gerais'};
+const SAVEK='brasilia-save-v1';
+
+/* ---------- state ---------- */
+let mode='solo',era=1200,diff='facil',endless=false,revealOpt=false,G=null,sel=null,hover=-1,pick='por',busy=false,pendAtk=-1,advOff=false;try{advOff=localStorage.getItem('brasilia-adv')==='off'}catch(e){}
+const OCC=new Array(N).fill(null),CAT=new Array(N).fill(null),OWN=new Array(N).fill(null),VIS=new Uint8Array(N);
+const cam={x:0,y:0,z:60};
+const key=(a,b)=>a<b?a+'|'+b:b+'|'+a;
+const fname=f=>trN((G&&G.fac[f]&&G.fac[f].name)||FD[f].n);
+const has=(f,t)=>G.fac[f].tech.includes(t);
+const canNav=f=>has(f,'navegacao');
+function ut(u){return utOf(u.own,u.type)}
+function utOf(f,type){const b=UT[type],x=FD[f].uu;return x&&x.base===type?{...b,...x}:b}
+const isMil=u=>UT[u.type].a>0;
+function atWar(a,b){if(a===b)return false;if(a==='ind'||b==='ind')return true;return G.war[key(a,b)]!=null}
+const citiesOf=f=>G.cities.filter(c=>c.own===f);
+const unitsOf=f=>G.units.filter(u=>u.own===f);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isSeen=i=>G.reveal||G.seen[i];
+const isH=f=>!!G&&G.humans.includes(f);
+const relAt=t=>G.relics?G.relics.find(r=>r.t===t):null;
+function log(m,imp){if(typeof m==='function')m=both(m);G.ls=(G.ls||0)+1;G.log.unshift({y:G.year,m,s:G.ls});if(G.log.length>80)G.log.length=80;if(imp)G.news.push(m)}
+
+function nearLand(lon,lat,free,gap=2,maxD=9){let b=-1,bd=1e9;for(const t of T){if(!t.land||t.ter===MOUNT)continue;const d=d2(t,lon,lat);if(d>=bd||d>maxD)continue;if(free&&(CAT[t.i]||OCC[t.i]||G.cities.some(c=>hd(c.t,t.i)<gap)))continue;bd=d;b=t.i}return b}
+function mkCity(f,t,name,pop){const c={id:G.uid++,name,own:f,t,pop,food:0,prod:0,build:null,bld:[],cap:false};G.cities.push(c);CAT[t]=c;return c}
+function passable(f,j){const t=T[j];return t.ter===DEEP?has(f,'cartografia'):(t.land||canNav(f))}
+function freeNear(f,t,maxR=3){if(!OCC[t])return t;for(let r=1;r<=maxR;r++)for(const j of ring(t,r))if(!OCC[j]&&T[j].land&&(!CAT[j]||CAT[j].own===f))return j;return -1}
+function mkUnit(f,type,t){const j=freeNear(f,t);if(j<0)return null;const u={id:G.uid++,type,own:f,t:j,hp:10,mv:0,fort:false,go:-1,moved:false};u.mv=utOf(f,type).m;G.units.push(u);OCC[j]=u;return u}
+function avail(f,type){const t=UT[type].t;return !t||has(f,t)}
+function bestUnit(f,stat){let b='milicia',bv=0;for(const k in UT){if(k==='colono'||UT[k].siege||!avail(f,k))continue;const s=utOf(f,k),v=s[stat]*1+(stat==='a'?s.m*.4:0);if(v>bv){bv=v;b=k}}return b}
+
+function newGame(pid,humans){
+ OCC.fill(null);CAT.fill(null);humans=humans&&humans.length?[...humans]:[pid];
+ const y0=humans.some(h=>FD[h].eu)?1492:era;
+ G={v:2,era:y0,diff,endless,reveal:revealOpt,turn:1,year:y0,player:pid,humans,cur:humans[0],fac:{},cities:[],units:[],war:{},seenBy:{},uid:1,log:[],news:[],props:[],over:null,ev:{},relics:[],relN:0,ls:0,lastSeen:{}};
+ for(const h of humans)G.seenBy[h]=new Uint8Array(N);G.seen=G.seenBy[pid]||new Uint8Array(N);
+ for(const f of ALLF)G.fac[f]={name:FD[f].n,rel:0,gold:f==='pac'?80:FD[f].eu?150:50,sci:0,tech:[...FD[f].tech],res:null,alive:!!START[f],ni:0};
+ const big={Chapoltepec:3,Cusco:3,'Chan Chan':4,Cahokia:4,'Mayapán':3},walled=['Chan Chan','Cusco','Mayapán','Pachacamac'];
+ for(const f of Object.keys(START).sort((a,b)=>(a==='ind')-(b==='ind')))START[f].forEach(([n,lon,lat],k)=>{const t=f==='ind'?(k=>k>=0?k:nearLand(lon,lat,true,2,1.5))(nearLand(lon,lat,true,3,.6)):nearLand(lon,lat,true);if(t<0)return;const c=mkCity(f,t,n,big[n]||(k===0?3:2));if(k===0&&f!=='ind')c.cap=true;if(f==='ind'||walled.includes(n))c.bld.push('muralhas')});
+ for(const c of G.cities)mkUnit(c.own,bestUnit(c.own,'d'),c.t);
+ for(const f of PLAY){const cs=citiesOf(f),cap=cs.find(c=>c.cap);if(!cap)continue;mkUnit(f,'colono',cap.t);if(cs.length===1)mkUnit(f,'colono',cap.t);const n=f==='mex'?3:2;for(let i=0;i<n;i++)mkUnit(f,bestUnit(f,'a'),cap.t)}
+ if(diff==='facil')for(const h of humans)G.fac[h].gold+=60;
+ borders();
+ if(y0>=1492)hist1492();
+ if(endless)for(let i=0;i<8;i++)spawnRelic();
+ updVis();
+ for(const h of humans)for(const c of citiesOf(h)){c.build=c.cap?{k:'b',id:'celeiro'}:{k:'u',id:bestUnit(h,'a')};for(const j of ring(c.t,4))G.seenBy[h][j]=1}
+ for(const h of humans)log(()=>L(`${FD[h].lead} assume o governo (${fname(h)}) no ano ${G.year}.`,`${FD[h].lead} takes power (${fname(h)}) in the year ${G.year}.`));
+ if(y0<1492)log(()=>L('Ano 1200: nenhum europeu conhece estas terras. Os povos independentes podem ser atacados por todos.','The year 1200: no European knows these lands. Independent peoples can be attacked by anyone.'));
+ if(endless)log(()=>L('Busca sem fim do El Dorado: há tesouros sagrados espalhados pelo mapa (sóis dourados). Leva uma unidade até eles.','Endless search for El Dorado: sacred treasures are scattered across the map (gold suns). Move a unit onto them.'));
+ G.news=[];
+ const cap=citiesOf(pid).find(c=>c.cap)||citiesOf(pid)[0];
+ cam.z=Math.max(cam.z,90);if(cap)center(cap.t);
+ sel=null;nextUnit();
+}
+
+/* ---------- territory, yields ---------- */
+function borders(){OWN.fill(null);const bd=new Float32Array(N).fill(99);for(const c of G.cities){const rad=c.pop>=3||c.cap?2:1;for(const j of ring(c.t,rad)){if(T[j].ter===DEEP)continue;const d=hd(c.t,j);if(d<bd[j]){bd[j]=d;OWN[j]=c.own}}}}
+function tileY(j,f){const t=T[j],y=[...YLD[t.ter]];
+ if(t.ter===FOREST){if(f==='hau')y[1]++;if(f==='tap')y[0]++;if(f==='fra')y[2]++}
+ if(t.ter===DESERT&&f==='pue')y[0]++;if(t.ter===GRASS&&f==='mis')y[0]++;
+ if(t.ter===COAST&&(f==='chi'||f==='tai'||f==='por'||f==='hol'))y[2]++;
+ if((t.ter===PLAINS||t.ter===DESERT)&&has(f,'irrigacao'))y[0]++;if(t.ter===HILLS&&has(f,'metalurgia'))y[1]++;
+ return y}
+function cityY(c){
+ const f=c.own,cand=[];
+ for(const j of ring(c.t,2))if(j!==c.t&&OWN[j]===f&&T[j].ter!==DEEP&&!CAT[j]&&!(OCC[j]&&OCC[j].own!==f&&atWar(f,OCC[j].own)))cand.push([j,tileY(j,f)]);
+ cand.sort((a,b)=>(b[1][0]*1.3+b[1][1]*1.1+b[1][2]*.7)-(a[1][0]*1.3+a[1][1]*1.1+a[1][2]*.7));
+ const ty=tileY(c.t,f);let fo=Math.max(2,ty[0])+1,p=Math.max(1,ty[1])+1,g=Math.max(1,ty[2])+1,coast=0;
+ const work=cand.slice(0,c.pop);for(const[j,y]of work){fo+=y[0];p+=y[1];g+=y[2];if(T[j].ter===COAST)coast++}
+ const b=x=>c.bld.includes(x);
+ if(b('celeiro'))fo+=1;if(b('aqueduto'))fo+=2;if(b('porto'))fo+=coast;
+ if(b('forja'))p=Math.floor(p*1.25);
+ let s=1+Math.floor(c.pop/2)+(b('mosteiro')?3:0);
+ if(has(f,'codigo')){g++;s++}
+ if(f==='pac'&&c.cap){g+=3;s+=3}
+ if(f==='may')s+=2;if(f==='mui')g+=2;
+ if(b('mercado'))g=Math.floor(g*1.5);
+ return{f:fo,p,g,s,work:work.map(w=>w[0])};
+}
+const foodNeed=c=>10+c.pop*5;
+function buildCost(f,b){if(!b)return 0;return b.k==='u'?Math.round(UT[b.id].c*(f==='ing'&&b.id==='colono'?.5:1)):BT[b.id].c}
+function techCost(f,id){return Math.round(TBY[id].c*(1+.08*G.fac[f].tech.length))}
+function canRes(f,id){return !has(f,id)&&TBY[id].req.every(r=>has(f,r))&&(!TBY[id].y||G.year>=TBY[id].y)}
+function canBuild(c,b){if(b.k==='u')return avail(c.own,b.id);const x=BT[b.id];return !c.bld.includes(b.id)&&(!x.t||has(c.own,x.t))&&(!x.coast||COASTAL[c.t])}
+function upkeep(f){const mil=unitsOf(f).filter(isMil).length,nc=citiesOf(f).length;return Math.max(0,mil-nc*2)}
+function income(f){let g=0,s=0;for(const c of citiesOf(f)){const y=cityY(c);g+=y.g;s+=y.s}const rl=G.fac[f].rel||0;return{g:g-upkeep(f)+rl*2,s:s+rl}}
+
+/* ---------- relics ---------- */
+function spawnRelic(){
+ for(let k=0;k<300;k++){const t=T[Math.floor(R()*N)];if(!t.land||t.ter===MOUNT||CAT[t.i]||OCC[t.i])continue;
+  if(G.relics.some(r=>hd(r.t,t.i)<4)||G.cities.some(c=>hd(c.t,t.i)<2))continue;
+  G.relics.push({t:t.i,n:RELN[G.relN++%RELN.length]+(G.relN>RELN.length?' (réplica)':'')});return true}
+ return false;
+}
+function takeRelic(f,r){
+ G.relics.splice(G.relics.indexOf(r),1);const F=G.fac[f];F.rel=(F.rel||0)+1;
+ const P=G.player;log(()=>L(`Tesouro recolhido por ${fname(f)}: ${relTx(r.n)} (total: ${F.rel}).`,`Treasure collected by ${fname(f)}: ${relTx(r.n)} (total: ${F.rel}).`),f===P);
+ if(f===P)toast(L(`Tesouro encontrado: ${relTx(r.n)}! +2 ouro e +1 ciência por turno.`,`Treasure found: ${relTx(r.n)}! +2 gold and +1 science per turn.`));
+}
+function darkAge(){
+ if(G.dark)return;G.dark=true;let n=0;for(let i=0;i<10;i++)if(spawnRelic())n++;
+ log(()=>L(`A busca do El Dorado continua. Exploradores, saqueadores e sacerdotes escondem ${n} novos tesouros pelo mapa.`,`The search for El Dorado goes on. Explorers, raiders and priests hide ${n} new treasures across the map.`),true);
+}
+
+/* ---------- visibility ---------- */
+function updVis(){VIS.fill(0);if(!G)return;const p=G.player;for(const u of G.units)if(u.own===p)for(const j of ring(u.t,T[u.t].ter===HILLS?3:2))VIS[j]=1;for(const c of G.cities)if(c.own===p)for(const j of ring(c.t,3))VIS[j]=1;for(let i=0;i<N;i++)if(VIS[i])G.seen[i]=1;if(G.reveal)VIS.fill(1)}
+
+/* ---------- pathfinding ---------- */
+const GS=new Float64Array(N),FROM=new Int32Array(N),STAMP=new Int32Array(N);let stampN=0;
+function enterCost(f,j){const t=T[j];if(t.ter===DEEP)return has(f,'cartografia')?2:Infinity;if(t.ter===COAST&&!canNav(f))return Infinity;if(f==='inc'&&(t.ter===HILLS||t.ter===MOUNT))return 1;return MOVC[t.ter]}
+function findPath(u,goal,maxN=isH(u.own)?9000:Math.min(2500,400+60*hd(u.t,goal))){
+ if(goal===u.t)return[];const f=u.own,W=isH(f)?1:1.3;stampN++;const h=[];
+ const push=(n,p)=>{h.push([p,n]);let i=h.length-1;while(i>0){const j=(i-1)>>1;if(h[j][0]<=h[i][0])break;[h[i],h[j]]=[h[j],h[i]];i=j}};
+ const pop=()=>{const top=h[0],last=h.pop();if(h.length){h[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<h.length&&h[l][0]<h[m][0])m=l;if(r<h.length&&h[r][0]<h[m][0])m=r;if(m===i)break;[h[i],h[m]]=[h[m],h[i]];i=m}}return top[1]};
+ GS[u.t]=0;STAMP[u.t]=stampN;FROM[u.t]=-1;push(u.t,0);let n=0;
+ while(h.length&&n++<maxN){const cur=pop();if(cur===goal)break;
+  for(const[,j]of NB[cur]){const isG=j===goal,c=enterCost(f,j);if(c===Infinity)continue;
+   if(!isG){if(OCC[j])continue;const ct=CAT[j];if(ct&&ct.own!==f)continue}
+   const g=GS[cur]+c;if(STAMP[j]!==stampN||g<GS[j]){STAMP[j]=stampN;GS[j]=g;FROM[j]=cur;push(j,g+W*hd(j,goal))}}}
+ if(STAMP[goal]!==stampN)return null;
+ const p=[];for(let x=goal;x!==u.t;x=FROM[x])p.unshift(x);return p;
+}
+
+/* ---------- combat ---------- */
+function str(u,att,t,other){
+ const s=ut(u),c=CAT[t],f=u.own;let v=(att?s.a:s.d)*(.4+.6*u.hp/10);
+ if(att){
+  if(f==='mex'||f==='com')v*=1.25;
+  if(c&&s.siege)v*=2;
+  if(c&&f==='esp')v*=1.25;
+  if((f==='tup'||f==='hol')&&COASTAL[u.t])v*=1.25;
+  if(f==='map'&&other&&FD[other.own].eu)v*=1.25;
+  if(s.anti&&other&&ut(other).cav)v*=1.5;
+ }else{
+  const ter=T[t].ter;v*=DEFM[ter];
+  if((f==='pue'||f==='tup'||f==='pur'||f==='zap')&&(ter===HILLS||ter===FOREST||ter===MOUNT))v*=1.5;
+  if(f==='map'&&OWN[t]==='map')v*=1.25;
+  if((f==='tai'||f==='por')&&c&&COASTAL[t])v*=1.25;
+  if(u.fort)v*=1.25;
+  if(c){v*=1.5;if(c.bld.includes('muralhas'))v*=1.6}
+  if(s.anti&&other&&ut(other).cav)v*=1.5;
+ }
+ if(G.diff==='facil'&&isH(f))v*=1.3;if(G.diff==='dificil'&&!isH(f)&&f!=='ind')v*=1.2;
+ return Math.max(v,.1);
+}
+function winP(p,ha,hb){const W=[];for(let a=0;a<=ha;a++){W[a]=[];for(let b=0;b<=hb;b++)W[a][b]=b===0?1:a===0?0:p*W[a][b-1]+(1-p)*W[a-1][b]}return W[ha][hb]}
+const dmgE=(A,D)=>Math.min(10,Math.max(1,Math.round(4*Math.pow(A/D,.9))));
+function preview(u,t){const d=OCC[t],A=str(u,1,t,d),D=str(d,0,t,u);return{ed:dmgE(A,D),ea:dmgE(D,A)}}
+function odds(u,t){const d=OCC[t];if(!d||!isMil(d))return 1;const{ed,ea}=preview(u,t);let o=ed>=d.hp?.95:ed/(ed+ea);if(ea>=u.hp&&ed<d.hp)o*=.4;return o}
+function kill(u){const i=G.units.indexOf(u);if(i<0)return;G.units.splice(i,1);if(OCC[u.t]===u)OCC[u.t]=null;if(sel&&sel.k==='u'&&sel.id===u.id)sel=null}
+function moveTo(u,j){if(OCC[u.t]===u)OCC[u.t]=null;u.t=j;OCC[j]=u;u.fort=false;u.moved=true;if(u.own!=='ind'){const r=relAt(j);if(r)takeRelic(u.own,r)}}
+function attack(u,t){
+ const d=OCC[t],c=CAT[t],P=G.player,un0=ut(u);u.mv=0;u.moved=true;u.fort=false;let un=un0.n;
+ if(d&&isMil(d)){
+  const{ed,ea}=preview(u,t),dn0=ut(d);let dn=dn0.n;const dd=Math.max(1,Math.round(ed*(.8+R()*.4))),da=Math.max(1,Math.round(ea*(.8+R()*.4)));
+  d.hp-=dd;u.hp-=da;if(d.hp<=0&&u.hp<=0)u.hp=1;
+  const mine=u.own===P||d.own===P;
+  const N2=()=>{un=ut(u).n;dn=ut(d).n};
+  if(d.hp<=0){kill(d);if(mine)log(()=>(N2(),L(`Vitória de ${un} (${fname(u.own)}) sobre ${dn} (${fname(d.own)}).`,`${un} (${fname(u.own)}) defeat ${dn} (${fname(d.own)}).`)),d.own===P);N2();if(u.own===P)toast(L(`${dn} destruído! A tua unidade perdeu ${da} de vida.`,`${dn} destroyed! Your unit lost ${da} health.`));if(c&&c.own!==u.own){capture(c,u.own);moveTo(u,t)}}
+  else if(u.hp<=0){kill(u);if(mine)log(()=>(N2(),L(`Derrota de ${un} (${fname(u.own)}) frente a ${dn} (${fname(d.own)}).`,`${un} (${fname(u.own)}) defeated by ${dn} (${fname(d.own)}).`)));if(u.own===P)toast(L(`A tua unidade caiu. O inimigo perdeu ${dd} de vida.`,`Your unit fell. The enemy lost ${dd} health.`))}
+  else{if(u.own===P)toast(L(`Combate: inimigo −${dd} (fica com ${d.hp}), tu −${da} (ficas com ${u.hp}).`,`Combat: enemy −${dd} (now ${d.hp}), you −${da} (now ${u.hp}).`));else if(d.own===P)log(()=>(N2(),L(`${un} (${fname(u.own)}) atacou ${dn}: −${dd} de vida.`,`${un} (${fname(u.own)}) attacked ${dn}: −${dd} health.`)))}
+ }else if(d){
+  const was=d.own;kill(d);if(u.own===P||was===P)log(()=>L(`${ut(d).n} de ${fname(was)} dispersos por ${ut(u).n} (${fname(u.own)}).`,`${ut(d).n} of the ${fname(was)} scattered by ${ut(u).n} (${fname(u.own)}).`),was===P);
+  if(c&&c.own!==u.own)capture(c,u.own);moveTo(u,t);
+ }else if(c){capture(c,u.own);moveTo(u,t)}
+ checkDeadAll();
+}
+function capture(c,f){
+ const old=c.own,P=G.player,wasCap=c.cap;let loot=c.pop*10;
+ const Fo=G.fac[old];if(wasCap&&Fo.rel>0){const n=Math.ceil(Fo.rel/2);Fo.rel-=n;G.fac[f].rel=(G.fac[f].rel||0)+n;if(f===P||old===P)log(()=>L(`${n} tesouro${n>1?'s':''} de ${fname(old)} levado${n>1?'s':''} por ${fname(f)} da capital ${c.name}.`,`${n} treasure${n>1?'s':''} of the ${fname(old)} taken by the ${fname(f)} from the capital ${c.name}.`),true)}if(f==='mex')loot=Math.round(loot*1.5);
+ G.fac[f].gold+=loot;G.fac[old].gold=Math.max(0,G.fac[old].gold-loot);
+ c.own=f;c.pop=Math.max(1,c.pop-1);c.build=null;c.prod=0;c.cap=false;c.food=0;
+ if(old==='ind'&&!c.romanized){c.romanized=true}
+ borders();
+ if(f===P||old===P||G.seen[c.t])log(()=>L(`${c.name} caiu nas mãos de ${fname(f)}${old==='ind'?'':` (antes de ${fname(old)})`}. Saque: ${loot} ouro.`,`${c.name} falls to the ${fname(f)}${old==='ind'?'':` (taken from the ${fname(old)})`}. Plunder: ${loot} gold.`),f===P||old===P);
+}
+function checkDeadAll(){
+ for(const f of ALLF){const F=G.fac[f];if(!F.alive||f==='ind')continue;
+  if(G.cities.some(c=>c.own===f))continue;
+  if(G.units.some(u=>u.own===f&&u.type==='colono'))continue;
+  F.alive=false;for(const u of unitsOf(f))kill(u);
+  if(F.rel>0){for(let i=0;i<F.rel;i++)spawnRelic();F.rel=0}
+  log(()=>L(`Fim de um povo: ${fname(f)}.`,`A people is gone: ${fname(f)}.`),true);
+ }
+}
+
+/* ---------- orders ---------- */
+function toast(m){const t=$('#toast');if(!t)return;t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
+function doOrders(u){
+ if(u.go<0||u.mv<=0)return;
+ const goal=u.go,p=findPath(u,goal);
+ if(!p){u.go=-1;if(u.own===G.player)toast(L('Destino inacessível.','Destination unreachable.'));return}
+ while(u.mv>0&&p.length){
+  const nx=p[0],occ=OCC[nx],ct=CAT[nx];
+  const foe=(occ&&occ.own!==u.own)||(!occ&&ct&&ct.own!==u.own);
+  if(foe){
+   if(nx===goal){const o=occ?occ.own:ct.own;
+    if(!atWar(u.own,o)){if(u.own===G.player)toast(L(`Estás em paz com ${fname(o)}. Declara guerra na Diplomacia.`,`You are at peace with the ${fname(o)}. Declare war in Diplomacy.`));}
+    else if(!isMil(u)){if(u.own===G.player)toast(L('Colonos não podem atacar.','Settlers cannot attack.'))}
+    else if(!isH(u.own)&&occ&&isMil(occ)&&odds(u,nx)<.4){u.fort=true;return}
+    else attack(u,nx);
+   }
+   u.go=-1;return;
+  }
+  if(occ){u.go=-1;return}
+  moveTo(u,nx);u.mv=Math.max(0,u.mv-enterCost(u.own,nx));p.shift();
+ }
+ if(u.t===goal)u.go=-1;
+}
+function siteOk(t,f,gap=2){const x=T[t];if(!x.land||x.ter===MOUNT||CAT[t])return false;if(OWN[t]&&OWN[t]!==f)return false;return !G.cities.some(c=>hd(c.t,t)<=gap)}
+function found(u){
+ if(!siteOk(u.t,u.own)){if(u.own===G.player)toast(L('Demasiado perto de outra cidade ou em território alheio.','Too close to another city, or in foreign territory.'));return false}
+ const F=G.fac[u.own],NL=NAMES[u.own]||["Aldeia"];let n=NL[F.ni%NL.length];if(F.ni>=NL.length)n='Nova '+n;F.ni++;
+ if(G.cities.some(c=>c.name===n))n=n+' '+(F.ni+1);
+ const t=u.t;kill(u);const c=mkCity(u.own,t,n,1);if(isH(u.own))c.build={k:'u',id:bestUnit(u.own,'d')};if(!citiesOf(u.own).some(x=>x.cap))c.cap=true;
+ borders();if(u.own===G.player){log(()=>L(`Fundada a cidade de ${n}.`,`The city of ${n} is founded.`));sel={k:'c',id:c.id}}
+ return true;
+}
+
+/* ---------- turn processing ---------- */
+function procCity(c){
+ const y=cityY(c),f=c.own,F=G.fac[f];
+ c.food+=y.f-c.pop*2;const need=foodNeed(c);
+ if(c.food>=need){if(c.pop<8||c.bld.includes('aqueduto')){c.pop++;c.food=c.bld.includes('celeiro')?Math.floor(need/2):0}else c.food=need}
+ else if(c.food<0){if(c.pop>1){c.pop--;if(f===G.player)log(()=>L(`${c.name} passa fome e perde população.`,`${c.name} is starving and loses population.`))}c.food=0}
+ if(!isH(f)&&(!c.build||!canBuild(c,c.build)))c.build=aiBuild(c);
+ if(!c.build&&!isH(f)){F.gold+=Math.floor(y.p/2);}else c.prod+=y.p;
+ if(c.build){const cost=buildCost(f,c.build);if(c.prod>=cost&&complete(c))c.prod-=cost}
+ F.gold+=y.g;if(f!=='ind')F.sci+=y.s;
+}
+function complete(c){
+ const b=c.build,f=c.own;
+ if(b.k==='u'){if(b.id==='colono'&&c.pop<2)return false;const u=mkUnit(f,b.id,c.t);if(!u)return false;if(b.id==='colono')c.pop--;if(f===G.player){log(()=>L(`${c.name} treinou ${ut(u).n}.`,`${c.name} trained ${ut(u).n}.`));}if(!isH(f)||b.id==='colono')c.build=null}
+ else{c.bld.push(b.id);if(f===G.player)log(()=>L(`${c.name} construiu: ${BT[b.id].n}.`,`${c.name} built: ${BT[b.id].n}.`));c.build=null}
+ return true;
+}
+function procFaction(f){
+ const F=G.fac[f];if(!F.alive)return;
+ for(const c of citiesOf(f))procCity(c);
+ F.gold-=upkeep(f);
+ if(F.rel>0){F.gold+=F.rel*2;F.sci+=F.rel}
+ while(F.gold<0){const v=unitsOf(f).filter(u=>isMil(u)&&!CAT[u.t]);const u=v[0]||unitsOf(f).filter(isMil)[0];if(!u){F.gold=0;break}kill(u);F.gold+=5;if(f===G.player)log(()=>L('Sem ouro para pagar o exército: uma unidade desertou.','No gold to pay the army: a unit deserted.'),true)}
+ if(f!=='ind'&&F.res&&F.sci>=techCost(f,F.res)){F.sci-=techCost(f,F.res);F.tech.push(F.res);if(f===G.player){const r=F.res;log(()=>L(`Descoberta: ${TBY[r].n}. ${TBY[r].d}.`,`Discovered: ${TBY[r].n}. ${TBY[r].d}.`),true)}F.res=null}
+}
+function refresh(f){for(const u of unitsOf(f)){if(!u.moved){const c=CAT[u.t];u.hp=Math.min(10,u.hp+(c&&c.own===f?4:2)+(OWN[u.t]===f?1:0)+(u.fort?1:0))}u.moved=false;u.mv=ut(u).m}}
+
+/* ---------- AI ---------- */
+function power(f){let p=0;for(const u of G.units)if(u.own===f&&isMil(u)){const s=ut(u);p+=s.a+s.d}return p+citiesOf(f).length*3}
+function aiBuild(c){
+ const f=c.own,F=G.fac[f],opt=k=>canBuild(c,{k:'b',id:k});
+ if(f==='ind'){if(!OCC[c.t])return{k:'u',id:bestUnit(f,'d')};for(const k of['muralhas','celeiro','mosteiro','mercado'])if(opt(k))return{k:'b',id:k};return null}
+ if(!OCC[c.t])return{k:'u',id:bestUnit(f,'d')};
+ const nc=citiesOf(f).length,ns=unitsOf(f).filter(u=>u.type==='colono').length,mil=unitsOf(f).filter(isMil).length;
+ const wars=ALLF.filter(o=>o!==f&&o!=='ind'&&G.fac[o].alive&&atWar(f,o)).length;
+ if(c.pop>=3&&ns===0&&nc<Math.min(14,3+G.turn/10)&&R()<.55)return{k:'u',id:'colono'};
+ if(mil<Math.min(nc*3,nc*1.4+(wars?2:0)+1)||(R()<.25&&mil<nc*2.5)){const sg=avail(f,'canhao')?'canhao':'sapadores',k=R()<.15&&avail(f,sg)?sg:bestUnit(f,'a');return{k:'u',id:k}}
+ for(const k of['celeiro','forja','mercado','mosteiro',c.pop>=7?'aqueduto':'','porto','muralhas'])if(k&&opt(k))return{k:'b',id:k};
+ return mil<nc*3?{k:'u',id:bestUnit(f,'a')}:null;
+}
+function nearestCity(t,f){let b=null,bd=1e9;for(const c of G.cities)if(c.own===f){const d=hd(c.t,t);if(d<bd){bd=d;b=c}}return b}
+function findSite(u){
+ const f=u.own,cand=[];
+ const DI=new Map([[u.t,0]]);let fr=[u.t];for(let d=0;d<10;d++){const nx=[];for(const a of fr)for(const[,j]of NB[a])if(!DI.has(j)){DI.set(j,d+1);nx.push(j)}fr=nx}
+ for(const[i,d]of DI){const t=T[i];if(!t.land||!siteOk(i,f,3))continue;
+  let s=0;for(const j of ring(t.i,1)){const y=tileY(j,f);s+=y[0]*1.5+y[1]+y[2]*.5}if(COASTAL[t.i])s+=1.5;if(t.ter===HILLS)s+=1;cand.push([s-d*.8,t.i])}
+ cand.sort((a,b)=>b[0]-a[0]);
+ for(const[,j]of cand.slice(0,5))if(j===u.t||findPath(u,j))return j;
+ return -1;
+}
+function aiSettler(u){
+ if(u.go<0||!siteOk(u.go,u.own,3))u.go=findSite(u);
+ if(u.go<0){const c=nearestCity(u.t,u.own);if(c){c.pop++;kill(u)}return}
+ if(u.t===u.go){found(u);return}
+ const g=u.go;doOrders(u);if(u.t===g)found(u);
+}
+let FAILC={},FAILG=null;const failed=(f,t)=>{if(FAILG!==G){FAILC={};FAILG=G}const k=FAILC[f+':'+t];return k!=null&&G.turn-k<4};
+function aiTarget(u){
+ const f=u.own;let best=-1,bs=1e9;
+ for(const c of G.cities){if(c.own!==f||OCC[c.t])continue;const d=hd(c.t,u.t);if(d<=6&&d<bs){bs=d;best=c.t}}
+ if(best>=0)return best;
+ if(G.relics&&G.relics.length){const rad=f==='pac'?10:5;for(const r of G.relics){if(OCC[r.t])continue;const d=hd(r.t,u.t);if(d<=rad&&d<bs){bs=d;best=r.t}}if(best>=0)return best}
+ for(const c of G.cities){if(c.own===f||!atWar(f,c.own)||(u.blk===c.t&&G.turn-u.blkT<10)||failed(f,c.t))continue;const d=hd(c.t,u.t);if(d>16)continue;const g=OCC[c.t];const s=d+(g?str(g,0,c.t,u)*1.2:-3)+(c.own==='ind'?1:0);if(s<bs){bs=s;best=c.t}}
+ for(const e of G.units){if(e.own===f||!atWar(f,e.own)||e.own==='ind')continue;const d=hd(e.t,u.t);if(d<=4&&d+1<bs){bs=d+1;best=e.t}}
+ if(best<0&&unitsOf(f).filter(isMil).length>citiesOf(f).length*2)for(const c of G.cities){if(c.own===f||!atWar(f,c.own)||(u.blk===c.t&&G.turn-u.blkT<10)||failed(f,c.t))continue;const d=hd(c.t,u.t);if(d<30&&d<bs){bs=d;best=c.t}}
+ return best;
+}
+function aiMil(u){
+ const f=u.own,c=CAT[u.t];
+ if(c&&c.own===f){for(const[,j]of NB[u.t]){const e=OCC[j];if(e&&e.own!==f&&e.own!=='ind'&&atWar(f,e.own)&&!CAT[j]&&odds(u,j)>.8){attack(u,j);return}}u.fort=true;return}
+ if(u.hp<=4){u.fort=true;return}
+ let best=-1,bo=.58;
+ for(const[,j]of NB[u.t]){const e=OCC[j],ct=CAT[j];
+  if(e&&e.own!==f&&atWar(f,e.own)){const o=odds(u,j);if(o>bo){bo=o;best=j}}
+  else if(!e&&ct&&ct.own!==f&&atWar(f,ct.own)){best=j;bo=2}}
+ if(best>=0){attack(u,best);return}
+ if(u.go<0||R()<.25||(CAT[u.go]&&CAT[u.go].own===f&&OCC[u.go]))u.go=aiTarget(u);
+ if(u.go>=0){const g=u.go;doOrders(u);if(u.go<0&&u.t!==g&&u.mv>0){u.blk=g;u.blkT=G.turn;u.fort=true;failed(f,g);FAILC[f+':'+g]=G.turn}}else u.fort=true;
+}
+function aiDiplo(f){
+ const F=G.fac[f];if(f==='ind'||!F.alive)return;
+ for(const o of ALLF){if(o===f||o==='ind'||!G.fac[o].alive)continue;const k=key(f,o),war=G.war[k]!=null;
+  const near=citiesOf(f).some(a=>citiesOf(o).some(b=>hd(a.t,b.t)<=9));
+  const pch=o==='pac'&&devout(f)?.25:1;
+  if(!war&&near&&f!=='pac'&&power(f)>power(o)*1.35&&R()<(isH(o)&&G.diff==='facil'?.02:.05)*pch*(FD[f].eu&&!FD[o].eu?3:1)&&G.turn>3){G.war[k]=G.turn;log(()=>L(`Guerra! ${fname(f)} contra ${fname(o)}.`,`War! ${fname(f)} against ${fname(o)}.`),o===G.player);if(o==='pac')excom(f)}
+  else if(war&&G.turn-G.war[k]>=(f==='pac'?4:8)&&(f==='pac'||power(f)<power(o)*.85)&&R()<.15){
+   if(isH(o)){const s=f+'>'+o;if(!G.props.includes(s))G.props.push(s)}
+   else if(R()<.6){delete G.war[k];log(()=>L(`Paz entre ${fname(f)} e ${fname(o)}.`,`Peace between ${fname(f)} and ${fname(o)}.`))}
+  }}
+}
+const devout=f=>f!=='ind'&&!FD[f].eu;
+function excom(f){
+ if(f==='pac'||!G.fac.pac.alive)return;const P=G.player;
+ log(()=>L(`Maldição do Oráculo de Pachacamac: o santuário foi atacado por ${fname(f)}.`,`Curse of the Oracle of Pachacamac: the ${fname(f)} attacked the shrine.`),true);
+ for(const o of ALLF){if(o===f||o==='pac'||o==='ind'||isH(o)||!G.fac[o].alive||!devout(o)||atWar(o,f))continue;
+  if(R()<.3){G.war[key(o,f)]=G.turn;log(()=>L(`Apelo do Oráculo: guerra de ${fname(o)} contra ${fname(f)}.`,`The Oracle's call: war of the ${fname(o)} against the ${fname(f)}.`),f===P)}}
+}
+function blessing(){
+ if(!G.fac.pac.alive||isH('pac'))return;
+ const c=ALLF.filter(f=>f!=='pac'&&f!=='ind'&&G.fac[f].alive&&!atWar(f,'pac')&&devout(f)&&f!==G.lastBless);if(!c.length)return;
+ const w=f=>(G.fac[f].rel||0)*20+score(f)/10;c.sort((a,b)=>w(b)-w(a));const f=c[0],P=G.player;G.lastBless=f;
+ G.fac[f].gold+=50;const cap=citiesOf(f).find(x=>x.cap)||citiesOf(f)[0];if(cap)mkUnit(f,bestUnit(f,'d'),cap.t);
+ log(()=>L(`Bênção do Oráculo: os sacerdotes de Pachacamac abençoam ${fname(f)}${G.fac[f].rel?', guardiões de tesouros,':''} com 50 ouro e uma unidade.`,`Blessing of the Oracle: the priests of Pachacamac bless the ${fname(f)}${G.fac[f].rel?', keepers of treasures,':''} with 50 gold and a unit.`),f===P);
+}
+function aiTurn(f){
+ const F=G.fac[f];if(!F.alive)return;
+ if(f!=='ind'&&!F.res){const av=TECH.filter(t=>canRes(f,t.id));if(av.length)F.res=av[Math.floor(R()*av.length)].id}
+ if(f!=='ind'&&F.gold>160){const cs=citiesOf(f).filter(c=>c.build);const c=cs[Math.floor(R()*cs.length)];if(c){const need=(buildCost(f,c.build)-c.prod)*2;if(need>0&&need<F.gold-60){F.gold-=need;c.prod=buildCost(f,c.build)}}}
+ aiDiplo(f);
+ for(const u of unitsOf(f)){if(!G.units.includes(u))continue;if(f==='ind'){u.fort=true;continue}if(u.type==='colono')aiSettler(u);else aiMil(u)}
+}
+
+/* ---------- historical events ---------- */
+function spawnFaction(f,lon,lat,units,cname){
+ if(G.fac[f].alive||isH(f))return false;
+ let t=nearLand(lon,lat,true);if(t<0)return false;
+ if(isH(OWN[t]))return false;
+ G.fac[f].alive=true;const c=mkCity(f,t,cname||NAMES[f][0],2);c.cap=true;G.fac[f].ni=cname?0:1;
+ mkUnit(f,bestUnit(f,'d'),t);for(const k of units)mkUnit(f,k,t);
+ borders();return true;
+}
+function give(c,f){const o=c.own;c.own=f;c.cap=false;c.build=null;c.prod=0;const g=OCC[c.t];if(g&&g.own===o)g.own=f}
+function capOf(f){const cs=citiesOf(f);return cs.find(c=>c.cap)||cs[0]||null}
+function joinNearest(f,k,rad){const cap=capOf(f);if(!cap)return 0;const cs=G.cities.filter(c=>c.own==='ind'&&hd(c.t,cap.t)<=rad).sort((a,b)=>hd(a.t,cap.t)-hd(b.t,cap.t)).slice(0,k);for(const c of cs)give(c,f);if(cs.length)borders();return cs.length}
+function rebels(f,keep){const cs=citiesOf(f),cap=capOf(f);if(!cap||cs.length<=keep)return 0;cs.sort((a,b)=>hd(a.t,cap.t)-hd(b.t,cap.t));const out=cs.slice(keep);for(const c of out)give(c,'ind');borders();return out.length}
+/* an epidemic: native cities inside the region lose 1 population */
+function pox(test){let n=0;for(const c of G.cities){if(FD[c.own].eu)continue;if(test(T[c.t])&&c.pop>1){c.pop--;n++}}return n}
+const euroHere=()=>ALLF.some(f=>FD[f].eu&&G.fac[f].alive);
+function addUnits(f,c,units){if(c)for(const k of units)mkUnit(f,k,c.t)}
+function nearestTo(f,lon,lat){let b=null,bd=1e9;for(const c of citiesOf(f)){const d=d2(T[c.t],lon,lat);if(d<bd){bd=d;b=c}}return b}
+/* Europeans land at the first free site of the list; if none is free, the troops reach an existing colony */
+function spawnEuro(f,sites,units){
+ const F=G.fac[f];if(!F.alive&&isH(f)&&G.turn>1)return null;
+ for(const[n,lon,lat]of sites){if(G.cities.some(c=>c.name===n))continue;const t=nearLand(lon,lat,true,2,2.5);if(t<0)continue;const o=OWN[t];if(o&&o!==f&&isH(o))continue;
+  const hadCap=citiesOf(f).some(c=>c.cap),c=mkCity(f,t,n,2);if(!hadCap)c.cap=true;F.alive=true;
+  mkUnit(f,bestUnit(f,'d'),t);addUnits(f,c,units);borders();return c}
+ if(F.alive){const cs=citiesOf(f),c=cs.find(x=>COASTAL[x.t])||cs[0];addUnits(f,c,units);return c||null}
+ return null;
+}
+function warNear(f,c,rad){if(!c||isH(f))return;const os=new Set(G.cities.filter(x=>hd(x.t,c.t)<=rad).map(x=>x.own));for(const o of os)if(o!==f&&o!=='ind'&&!FD[o].eu)G.war[key(f,o)]=G.turn}
+const ARR={
+ esp:()=>{const c=spawnEuro('esp',[['La Isabela',-71.08,19.88],['Santo Domingo',-69.9,18.48],['Santiago de Cuba',-75.82,20.02],['San Juan',-66.1,18.45],['Cumaná',-64.18,10.46]],['cavalaria','cavalaria','arcabuz','arcabuz','lanceiros','colono']);if(c){warNear('esp',c,8);if(G.fac.tai.alive&&!isH('esp'))G.war[key('esp','tai')]=G.turn}return c},
+ por:()=>spawnEuro('por',[['Porto Seguro',-39.06,-16.45],['Ilhéus',-39.05,-14.8],['Olinda',-34.85,-8],['São Vicente',-46.39,-23.96]],['arcabuz','arcabuz','lanceiros','colono','colono']),
+ ing:()=>{const c=spawnEuro('ing',[['Jamestown',-76.78,37.21],['Plymouth',-70.67,41.96],['Charles Town',-79.93,32.78]],['arcabuz','arcabuz','lanceiros','colono','colono']);warNear('ing',c,5);return c},
+ fra:()=>spawnEuro('fra',[['Québec',-71.21,46.81],['Port-Royal',-65.52,44.74],['Forte Coligny',-43.16,-22.91]],['batedores','arcabuz','arcabuz','colono','colono']),
+ hol:()=>spawnEuro('hol',[['Nova Amsterdã',-74.01,40.71],['Fort Oranje',-73.75,42.65],['Willemstad',-68.93,12.11]],['arcabuz','arcabuz','lanceiros','colono'])
+};
+/* every 30 years a fleet from the Old World brings troops to each European power */
+function fleets(){
+ for(const f of ALLF){if(!FD[f].eu||!G.fac[f].alive)continue;
+  const cs=citiesOf(f),co=cs.filter(c=>COASTAL[c.t]),c=co.find(x=>x.cap)||co[0]||cs[0];if(!c)continue;
+  const us=isH(f)?[bestUnit(f,'a')]:[bestUnit(f,'a'),R()<.5?'colono':bestUnit(f,'d')];addUnits(f,c,us);
+  if(f===G.player){const n=us.length;log(()=>L(`Chega uma frota do Velho Mundo a ${c.name} com ${n} unidade${n>1?'s':''}.`,`A fleet from the Old World reaches ${c.name} with ${n} unit${n>1?'s':''}.`),true)}}
+}
+/* the 1492 start: history up to Columbus, then the Aztec and Inca empires at their height */
+function hist1492(){
+ for(let y=1200;y<1490;y+=5){G.year=y+5;events(y,y+5)}
+ G.year=1492;
+ if(G.fac.inc.alive&&G.fac.chi.alive&&!isH('chi')){for(const c of citiesOf('chi'))give(c,'inc');for(const u of unitsOf('chi'))u.own='inc';G.fac.chi.alive=false}
+ const EXP={mex:['Cempoala','Tajín','Tamuín','Coixtlahuaca','Tututepec','Xicalango'],inc:['Quitu','Tumipampa','Tumbes','Kuélap','Huánuco Pampa','Andahuaylas','Hatunqulla','Charcas','Atacama','Omaguaca','Quilmes','Copiapó','Elqui','Mapocho','Huarpe']};
+ for(const f in EXP)if(G.fac[f].alive)for(const n of EXP[f]){const c=G.cities.find(x=>x.name===n&&x.own==='ind');if(c)give(c,f)}
+ const base=['arco','laminas','estradas','comercio','sacerdocio','engenharia'];
+ for(const f of ALLF){const F=G.fac[f];if(!F.alive||FD[f].eu)continue;
+  if(f!=='ind'){for(const k of base.concat(f==='mex'||f==='inc'?['ordens','codigo']:[]))if(!F.tech.includes(k))F.tech.push(k);F.gold+=100}
+  for(const c of citiesOf(f))c.pop+=c.cap?2:1}
+ borders();
+ log(()=>L('Ano 1492: os impérios asteca e inca estão no auge. Do outro lado do oceano, três caravelas aproximam-se.','The year 1492: the Aztec and Inca empires are at their height. Across the ocean, three caravels are approaching.'),true);
+ ARR.esp();
+ for(const h of G.humans)if(FD[h].eu&&h!=='esp')ARR[h]();
+}
+function events(prev,y){
+ const hit=yr=>prev<yr&&y>=yr;
+ if(hit(1276))log(()=>L('1276: começa a Grande Seca. Durante 23 anos quase não chove nas mesas do sudoeste.','1276: the Great Drought begins. For 23 years almost no rain falls on the mesas of the southwest.'),true);
+ if(hit(1325)){
+  const F=G.fac.mex,txt=o=>L(`1325: os Mexicas veem a águia pousada no nopal e fundam Tenochtitlan no lago de Texcoco${o?` (antes ${o})`:''}.`,`1325: the Mexica see the eagle perched on the cactus and found Tenochtitlan on Lake Texcoco${o?` (formerly ${o})`:''}.`);
+  if(F.alive){const c=nearestTo('mex',-99.13,19.43);if(c&&d2(T[c.t],-99.13,19.43)<2.5&&!G.cities.some(x=>x.name==='Tenochtitlan')){const o=c.name;c.name='Tenochtitlan';c.pop++;if(!c.bld.includes('muralhas'))c.bld.push('muralhas');log(()=>txt(o),true)}}
+  else if(spawnFaction('mex',-99.13,19.43,['lanceiros','arqueiros','colono'],'Tenochtitlan'))log(()=>txt(''),true);
+ }
+ if(hit(1375)&&G.fac.mex.alive){G.fac.mex.gold+=50;log(()=>L('1375: Acamapichtli torna-se o primeiro tlatoani de Tenochtitlan.','1375: Acamapichtli becomes the first tlatoani of Tenochtitlan.'),true)}
+ if(hit(1428)&&G.fac.mex.alive){const F=G.fac.mex;F.name='Império Asteca';if(!F.tech.includes('ordens'))F.tech.push('ordens');F.gold+=100;
+  const n=joinNearest('mex',2,7),cap=capOf('mex');addUnits('mex',cap,['elite','elite']);
+  log(()=>L(`1428: Itzcóatl une Tenochtitlan, Texcoco e Tlacopan na Tripla Aliança. Nasce o Império Asteca.${n?` ${n} cidade${n>1?'s':''} vizinha${n>1?'s juntam-se':' junta-se'} ao império.`:''}`,`1428: Itzcoatl unites Tenochtitlan, Texcoco and Tlacopan in the Triple Alliance. The Aztec Empire is born.${n?` ${n} neighbouring cit${n>1?'ies join':'y joins'} the empire.`:''}`),true)}
+ if(hit(1438)){const F=G.fac.inc;
+  if(!F.alive&&!isH('inc'))spawnFaction('inc',-71.97,-13.53,['lanceiros','arqueiros','arqueiros'],'Cusco');
+  if(F.alive){F.name='Império Inca';if(!F.tech.includes('ordens'))F.tech.push('ordens');F.gold+=100;joinNearest('inc',1,6);addUnits('inc',capOf('inc'),['elite','elite',bestUnit('inc','a')]);
+   log(()=>L('1438: Pachacútec vence os Chancas e lança a expansão do Tawantinsuyu. Nasce o Império Inca.','1438: Pachacuti defeats the Chanka and launches the expansion of Tawantinsuyu. The Inca Empire is born.'),true)}}
+ if(hit(1450)){
+  if(G.fac.hau.alive){const F=G.fac.hau;F.name='Confederação Haudenosaunee';F.gold+=100;const c=capOf('hau');addUnits('hau',c,[bestUnit('hau','a'),bestUnit('hau','a'),bestUnit('hau','d')]);
+   log(()=>L('1450: o Pacificador e Hiawatha proclamam a Grande Lei da Paz. As Cinco Nações formam a Confederação Haudenosaunee.','1450: the Peacemaker and Hiawatha proclaim the Great Law of Peace. The Five Nations form the Haudenosaunee Confederacy.'),true)}
+  if(G.fac.may.alive){const n=rebels('may',5);log(()=>L(`1450: Mayapán é saqueada e abandonada.${n?` A liga maia desfaz-se: ${n} cidade${n>1?'s tornam-se independentes':' torna-se independente'}.`:''}`,`1450: Mayapán is sacked and abandoned.${n?` The Maya league breaks up: ${n} cit${n>1?'ies become':'y becomes'} independent.`:''}`),true)}
+ }
+ if(hit(1470)&&G.fac.inc.alive&&G.fac.chi.alive){G.war[key('inc','chi')]=G.turn;
+  if(!isH('inc')){const t=capOf('chi'),c=t&&nearestCity(t.t,'inc');addUnits('inc',c,['elite','elite',bestUnit('inc','a'),'sapadores'])}
+  log(()=>L(`1470: Túpac Yupanqui marcha contra Chimor. Guerra de ${fname('inc')} contra ${fname('chi')}.`,`1470: Túpac Yupanqui marches on Chimor. War of the ${fname('inc')} against the ${fname('chi')}.`),true)}
+ if(hit(1485)&&G.fac.inc.alive&&G.fac.map.alive&&citiesOf('inc').some(a=>citiesOf('map').some(b=>hd(a.t,b.t)<=14))){G.war[key('inc','map')]=G.turn;
+  log(()=>L(`1485: os exércitos de ${fname('inc')} chegam ao rio Maule e enfrentam ${fname('map')}.`,`1485: the armies of the ${fname('inc')} reach the Maule river and face the ${fname('map')}.`),true)}
+ if(hit(1492)&&!G.fac.esp.alive&&ARR.esp())log(()=>L(`1492: Cristóvão Colombo desembarca em Guanahani e depois em Ayiti. Chegam ${fname('esp')}.`,`1492: Christopher Columbus lands at Guanahani and then on Ayiti. The ${fname('esp')} arrive.`),true);
+ if(hit(1497))log(()=>L('1497: João Caboto chega à Terra Nova ao serviço do rei de Inglaterra.','1497: John Cabot reaches Newfoundland in the service of the King of England.'),true);
+ if(hit(1500)){const ok=G.fac.por.alive?!!spawnEuro('por',[],['arcabuz','lanceiros']):!!ARR.por();
+  if(ok)log(()=>L(`1500: Pedro Álvares Cabral avista o Monte Pascoal e chama à terra Ilha de Vera Cruz. Chegam ${fname('por')}.`,`1500: Pedro Álvares Cabral sights Monte Pascoal and names the land Island of the True Cross. The ${fname('por')} arrive.`),true)}
+ if(hit(1502)&&G.fac.mex.alive){G.fac.mex.gold+=50;log(()=>L('1502: Moctezuma II é coroado huey tlatoani de Tenochtitlan.','1502: Moctezuma II is crowned huey tlatoani of Tenochtitlan.'),true)}
+ if(hit(1513)){if(G.fac.esp.alive&&!isH('esp'))spawnEuro('esp',[['Santa María la Antigua',-77,8.05]],['arcabuz']);log(()=>L('1513: Vasco Núñez de Balboa atravessa o istmo e avista o mar do Sul; Ponce de León chega à Flórida.','1513: Vasco Núñez de Balboa crosses the isthmus and sights the South Sea; Ponce de León reaches Florida.'),true)}
+ if(hit(1519)){
+  if(!isH('esp')){const c=spawnEuro('esp',[['Veracruz',-96.13,19.2],['Villa Rica',-96.4,19.6],['Coatzacoalcos',-94.45,18.15]],['cavalaria','cavalaria','arcabuz','arcabuz','canhao','lanceiros','lanceiros']);if(c&&G.fac.mex.alive)G.war[key('esp','mex')]=G.turn}
+  else addUnits('esp',capOf('esp'),['cavalaria','arcabuz']);
+  log(()=>L('1519: Hernán Cortés desembarca em Veracruz e marcha sobre Tenochtitlan com aliados tlaxcaltecas.','1519: Hernán Cortés lands at Veracruz and marches on Tenochtitlan with Tlaxcalan allies.'),true)}
+ if(hit(1520)&&euroHere()){const n=pox(t=>t.lat>8&&t.lat<26&&t.lon>-108&&t.lon<-77);log(()=>L(`1520: a varíola chega ao México e mata o tlatoani Cuitláhuac. ${n} cidades nativas perdem população.`,`1520: smallpox reaches Mexico and kills the tlatoani Cuitláhuac. ${n} native cities lose population.`),true)}
+ if(hit(1527)&&euroHere()){const n=pox(t=>t.lat<2.5&&t.lat>-36&&t.lon<-62);log(()=>L(`1527: a varíola atravessa os Andes antes dos espanhóis e mata o Inca Huayna Cápac. ${n} cidades nativas perdem população.`,`1527: smallpox crosses the Andes ahead of the Spanish and kills the Inca Huayna Cápac. ${n} native cities lose population.`),true)}
+ if(hit(1529)&&G.fac.inc.alive){const n=isH('inc')?0:rebels('inc',8);log(()=>L(`1529: Huáscar e Atahualpa disputam o trono: guerra civil no Tawantinsuyu.${n?` ${n} províncias separam-se.`:''}`,`1529: Huáscar and Atahualpa fight over the throne: civil war in Tawantinsuyu.${n?` ${n} provinces break away.`:''}`),true)}
+ if(hit(1532)){
+  if(!isH('esp')){const c=spawnEuro('esp',[['San Miguel de Piura',-80.63,-5.2],['Puerto Viejo',-80.45,-1.05],['Trujillo',-79.03,-8.1]],['cavalaria','cavalaria','arcabuz','arcabuz','lanceiros']);if(c&&G.fac.inc.alive)G.war[key('esp','inc')]=G.turn}
+  else addUnits('esp',capOf('esp'),['cavalaria','arcabuz']);
+  log(()=>L('1532: Francisco Pizarro desembarca no Peru com 168 homens e os seus cavalos.','1532: Francisco Pizarro lands in Peru with 168 men and their horses.'),true)}
+ if(hit(1533)&&!isH('esp')&&G.fac.esp.alive&&G.fac.pac.alive){const p=capOf('pac');if(p&&citiesOf('esp').some(c=>hd(c.t,p.t)<=16)){G.war[key('esp','pac')]=G.turn;log(()=>L('1533: Hernando Pizarro saqueia o santuário de Pachacamac.','1533: Hernando Pizarro loots the shrine of Pachacamac.'),true);excom('esp')}}
+ if(hit(1534)&&G.fac.por.alive){G.fac.por.gold+=100;addUnits('por',capOf('por'),['colono','colono']);log(()=>L('1534: D. João III divide o Brasil em capitanias hereditárias.','1534: John III divides Brazil into hereditary captaincies.'),true)}
+ if(hit(1535))log(()=>L('1535: frei Tomás de Berlanga descobre por acaso as ilhas Galápagos.','1535: Friar Tomás de Berlanga discovers the Galápagos islands by chance.'),true);
+ if(hit(1538)){if(!isH('esp')&&G.fac.esp.alive){if(G.fac.mui.alive){const m=capOf('mui'),c=m&&nearestCity(m.t,'esp');if(c&&hd(c.t,m.t)<=20){G.war[key('esp','mui')]=G.turn;addUnits('esp',c,['cavalaria','arcabuz'])}}else spawnEuro('esp',[['Santafé',-74.07,4.6]],['arcabuz'])}
+  log(()=>L('1538: Gonzalo Jiménez de Quesada chega ao planalto dos Muíscas em busca do El Dorado.','1538: Gonzalo Jiménez de Quesada reaches the Muisca highlands in search of El Dorado.'),true)}
+ if(hit(1541)){if(!isH('esp')&&G.fac.esp.alive){const c=spawnEuro('esp',[['Santiago',-70.65,-33.45],['La Serena',-71.25,-29.9]],['cavalaria','arcabuz','lanceiros']);if(c&&G.fac.map.alive)G.war[key('esp','map')]=G.turn}
+  log(()=>L('1541: Pedro de Valdivia funda Santiago do Novo Extremo, no Chile.','1541: Pedro de Valdivia founds Santiago del Nuevo Extremo, in Chile.'),true)}
+ if(hit(1542)){if(G.fac.tap.alive){G.fac.tap.gold+=50;addUnits('tap',capOf('tap'),[bestUnit('tap','a'),bestUnit('tap','a')])}
+  log(()=>L('1542: Francisco de Orellana desce o grande rio. Diz ter combatido mulheres guerreiras, e o rio passa a chamar-se das Amazonas.','1542: Francisco de Orellana sails down the great river. He claims to have fought warrior women, and the river becomes the Amazon.'),true)}
+ if(hit(1545)){const ok=G.fac.esp.alive&&citiesOf('esp').some(c=>d2(T[c.t],-65.75,-19.58)<9);if(ok)G.fac.esp.gold+=300;
+  log(()=>L(`1545: descoberta a prata do Cerro Rico de Potosí.${ok?` ${fname('esp')}: +300 ouro.`:''}`,`1545: the silver of the Cerro Rico of Potosí is discovered.${ok?` ${fname('esp')}: +300 gold.`:''}`),true)}
+ if(hit(1549)){const F=G.fac.por;let ok=false;
+  if(F.alive){spawnEuro('por',[['Salvador',-38.5,-12.97],['Ilhéus',-39.05,-14.8]],['arcabuz','lanceiros','colono']);F.name='Estado do Brasil';ok=true}
+  else if(!isH('por')&&spawnEuro('por',[['Salvador',-38.5,-12.97]],['arcabuz','arcabuz','colono'])){F.name='Estado do Brasil';ok=true}
+  if(ok)log(()=>L('1549: Tomé de Sousa funda Salvador, capital do Estado do Brasil; chegam os primeiros jesuítas.','1549: Tomé de Sousa founds Salvador, capital of the State of Brazil; the first Jesuits arrive.'),true)}
+ if(hit(1553)&&G.fac.map.alive){const F=G.fac.map;if(!F.tech.includes('cavalos'))F.tech.push('cavalos');addUnits('map',capOf('map'),['cavalaria','cavalaria']);if(G.fac.esp.alive&&!isH('map'))G.war[key('esp','map')]=G.turn;
+  log(()=>L('1553: Lautaro, que aprendeu a montar entre os espanhóis, leva os Mapuches à vitória em Tucapel. Os Mapuches ganham cavalos.','1553: Lautaro, who learned to ride among the Spanish, leads the Mapuche to victory at Tucapel. The Mapuche gain horses.'),true)}
+ if(hit(1554)&&G.fac.por.alive){if(spawnEuro('por',[['São Paulo',-46.63,-23.55]],['lanceiros']))log(()=>L('1554: os jesuítas Manuel da Nóbrega e José de Anchieta fundam o colégio de São Paulo de Piratininga.','1554: the Jesuits Manuel da Nóbrega and José de Anchieta found the college of São Paulo de Piratininga.'),true)}
+ if(hit(1555)&&!G.fac.fra.alive&&!isH('fra')){if(spawnEuro('fra',[['Forte Coligny',-43.16,-22.91],['Cabo Frio',-42,-22.88]],['arcabuz','arcabuz','lanceiros','colono']))log(()=>L('1555: Nicolas Durand de Villegagnon funda a França Antártica na baía de Guanabara, aliado aos Tamoios.','1555: Nicolas Durand de Villegagnon founds France Antarctique in Guanabara Bay, allied with the Tamoio.'),true)}
+ if(hit(1562)&&euroHere()){const n=pox(t=>t.lat<-3&&t.lat>-26&&t.lon>-50);log(()=>L(`1562: uma epidemia de varíola devasta as aldeias da costa do Brasil. ${n} cidades nativas perdem população.`,`1562: a smallpox epidemic devastates the villages of the Brazilian coast. ${n} native cities lose population.`),true)}
+ if(hit(1565)){
+  if(G.fac.por.alive&&G.fac.fra.alive&&!isH('por')){G.war[key('por','fra')]=G.turn;spawnEuro('por',[['Rio de Janeiro',-43.2,-22.9]],['arcabuz','arcabuz','lanceiros']);log(()=>L('1565: Estácio de Sá funda o Rio de Janeiro e combate os franceses da Guanabara.','1565: Estácio de Sá founds Rio de Janeiro and fights the French in Guanabara.'),true)}
+  if(G.fac.esp.alive&&!isH('esp')&&spawnEuro('esp',[['San Agustín',-81.31,29.9]],['arcabuz']))log(()=>L('1565: Pedro Menéndez de Avilés funda San Agustín, na Flórida.','1565: Pedro Menéndez de Avilés founds San Agustín, in Florida.'),true);
+ }
+ if(hit(1580)){
+  if(G.fac.esp.alive&&G.fac.por.alive&&!isH('esp')&&!isH('por'))delete G.war[key('esp','por')];
+  if(G.fac.esp.alive&&!isH('esp'))spawnEuro('esp',[['Buenos Aires',-58.38,-34.6]],['arcabuz']);
+  log(()=>L('1580: Filipe II de Espanha torna-se rei de Portugal: começa a União Ibérica. Juan de Garay funda Buenos Aires.','1580: Philip II of Spain becomes King of Portugal: the Iberian Union begins. Juan de Garay founds Buenos Aires.'),true)}
+ if(hit(1598)&&G.fac.esp.alive&&!isH('esp')){const c=spawnEuro('esp',[['Santa Fe',-105.94,35.69],['San Gabriel',-106.1,36.05]],['cavalaria','arcabuz','colono']);if(c){if(G.fac.pue.alive)G.war[key('esp','pue')]=G.turn;log(()=>L('1598: Juan de Oñate leva colonos espanhóis para o Novo México.','1598: Juan de Oñate leads Spanish settlers into New Mexico.'),true)}}
+ if(hit(1607)){const ok=G.fac.ing.alive?!!spawnEuro('ing',[],['arcabuz','colono']):!!ARR.ing();if(ok)log(()=>L(`1607: fundada Jamestown, na Virgínia, entre os Powhatan. Chegam ${fname('ing')}.`,`1607: Jamestown is founded in Virginia, among the Powhatan. The ${fname('ing')} arrive.`),true)}
+ if(hit(1608)){const F=G.fac.fra;let c=null;
+  if(F.alive)c=spawnEuro('fra',[['Québec',-71.21,46.81],['Port-Royal',-65.52,44.74]],['batedores','arcabuz','colono']);else if(!isH('fra'))c=ARR.fra();
+  if(c&&F.alive){F.name='Nova França';log(()=>L('1608: Samuel de Champlain funda Québec. Nasce a Nova França.','1608: Samuel de Champlain founds Québec. New France is born.'),true)}}
+ if(hit(1616)&&euroHere()){const n=pox(t=>t.lat>38&&t.lat<47&&t.lon>-80&&t.lon<-64);log(()=>L(`1616: uma epidemia esvazia as aldeias da costa da Nova Inglaterra. ${n} cidades nativas perdem população.`,`1616: an epidemic empties the villages of the New England coast. ${n} native cities lose population.`),true)}
+ if(hit(1620)&&G.fac.ing.alive&&!isH('ing')&&spawnEuro('ing',[['Plymouth',-70.67,41.96],['Boston',-71.06,42.36]],['arcabuz','colono']))log(()=>L('1620: os peregrinos do Mayflower desembarcam em Plymouth.','1620: the Mayflower pilgrims land at Plymouth.'),true);
+ if(hit(1624)&&!G.fac.hol.alive&&ARR.hol())log(()=>L('1624: a Companhia das Índias Ocidentais funda a Nova Holanda, na foz do rio Hudson.','1624: the West India Company founds New Netherland, at the mouth of the Hudson.'),true);
+ if(hit(1630)&&!isH('hol')){const c=spawnEuro('hol',[['Mauritsstad',-34.88,-8.05],['Fort Ceulen',-35.2,-5.8]],['arcabuz','arcabuz','arcabuz','lanceiros']);if(c){if(G.fac.por.alive)G.war[key('hol','por')]=G.turn;log(()=>L('1630: os neerlandeses tomam Olinda e o Recife. Começa o Brasil holandês.','1630: the Dutch take Olinda and Recife. Dutch Brazil begins.'),true)}}
+ if(hit(1654)&&G.fac.hol.alive&&!isH('hol')&&G.fac.por.alive){const cs=citiesOf('hol').filter(c=>T[c.t].lat<0);for(const c of cs)give(c,'por');delete G.war[key('hol','por')];borders();
+  if(cs.length)log(()=>L(`1654: a Insurreição Pernambucana expulsa os neerlandeses do Brasil: ${cs.length} cidade${cs.length>1?'s passam':' passa'} para ${fname('por')}.`,`1654: the Pernambucan Insurrection drives the Dutch out of Brazil: ${cs.length} cit${cs.length>1?'ies pass':'y passes'} to the ${fname('por')}.`),true);checkDeadAll()}
+ if(hit(1664)&&G.fac.hol.alive&&!isH('hol')&&G.fac.ing.alive){const cs=citiesOf('hol').filter(c=>T[c.t].lat>30);for(const c of cs){give(c,'ing');if(c.name==='Nova Amsterdã')c.name='Nova Iorque'}borders();
+  if(cs.length)log(()=>L('1664: os ingleses tomam Nova Amsterdã e chamam-lhe Nova Iorque.','1664: the English take New Amsterdam and rename it New York.'),true);checkDeadAll()}
+ if(hit(1680)){let ok=false;
+  if(G.fac.pue.alive){addUnits('pue',capOf('pue'),[bestUnit('pue','a'),bestUnit('pue','a'),bestUnit('pue','d'),bestUnit('pue','d')]);ok=true;
+   if(!isH('esp'))for(const c of citiesOf('esp').filter(c=>{const t=T[c.t];return t.lon>-112&&t.lon<-103&&t.lat>31&&t.lat<38.5}))give(c,'pue');borders()}
+  else ok=spawnFaction('pue',-105.55,36.44,['arqueiros','lanceiros','lanceiros'],'Taos');
+  if(ok){if(G.fac.esp.alive)G.war[key('esp','pue')]=G.turn;log(()=>L('1680: Popé lidera a Revolta Pueblo e expulsa os espanhóis do Novo México.','1680: Popé leads the Pueblo Revolt and drives the Spanish out of New Mexico.'),true)}}
+ if(hit(1695)&&G.fac.por.alive){const ok=citiesOf('por').some(c=>{const t=T[c.t];return t.lat<-16.5&&t.lat>-23&&t.lon>-46.5&&t.lon<-41.5}),g=ok?300:100;G.fac.por.gold+=g;
+  log(()=>L(`1695: os bandeirantes encontram ouro em Minas Gerais. ${fname('por')}: +${g} ouro.`,`1695: the bandeirantes find gold in Minas Gerais. ${fname('por')}: +${g} gold.`),true)}
+ if(hit(1700)&&spawnFaction('com',-101.8,33.6,['cavalaria','cavalaria','cavalaria'],'Comanchería'))log(()=>L('1700: os Comanches, agora a cavalo, descem para as Grandes Planícies do sul.','1700: the Comanche, now on horseback, move down onto the southern Great Plains.'),true);
+ if(hit(1750)){log(()=>L('1750: o Tratado de Madrid entre Portugal e Espanha desenha as fronteiras do Brasil.','1750: the Treaty of Madrid between Portugal and Spain draws the borders of Brazil.'),true);if(G.endless)darkAge()}
+}
+
+/* ---------- end turn ---------- */
+function score(f){let s=0;for(const c of citiesOf(f))s+=10+c.pop*3;return s+G.fac[f].tech.length*6+Math.floor(G.fac[f].gold/25)+(G.fac[f].rel||0)*(f==='pac'?30:15)}
+const RELWIN=12;
+function checkEnd(){
+ if(G.over)return;
+ const hs=G.humans.filter(f=>G.fac[f].alive);
+ G.out=G.out||[];for(const h of G.humans)if(!G.fac[h].alive&&!G.out.includes(h)){G.out.push(h);if(G.humans.length>1)log(()=>L(`${fname(h)}: fora da partida.`,`${fname(h)}: out of the game.`),true)}
+ if(!hs.length){G.over='lose';return}
+ if(G.noWin)return;
+ const total=G.cities.length;
+ for(const h of hs){const pc=citiesOf(h).length;if(pc>=15&&pc>=Math.ceil(total*.4)){G.over='win';G.winner=h;return}}
+ if(G.endless){for(const h of hs)if((G.fac[h].rel||0)>=RELWIN){G.over='faith';G.winner=h;return}return}
+ if(G.year>=END_Y){const best=ALLF.filter(f=>f!=='ind'&&G.fac[f].alive).sort((a,b)=>score(b)-score(a))[0];G.winner=best;G.over=isH(best)?'win':'time'}
+}
+function endTurn(force){
+ if(!G||G.over||busy)return;
+ if(NET.on&&!force&&!myTurn()){toast(L(`Não é a tua vez: espera por ${netName(G.cur)}.`,`Not your turn: wait for ${netName(G.cur)}.`));return}
+ busy=true;
+ const cur=G.cur||G.player;G.lastSeen=G.lastSeen||{};G.lastSeen[cur]=G.ls||0;
+ procFaction(cur);
+ const i=G.humans.indexOf(cur),nx=G.humans.slice(i+1).find(f=>G.fac[f].alive);
+ if(nx)G.cur=nx;
+ else{
+  for(const f of ALLF){if(isH(f)||!G.fac[f].alive)continue;refresh(f);procFaction(f);aiTurn(f)}
+  checkDeadAll();
+  const prev=G.year;G.turn++;G.year+=5;events(prev,G.year);
+  if(G.turn%10===0)blessing();
+  if(G.turn%6===0)fleets();
+  if(G.endless&&G.turn%6===0&&G.relics.length<(G.dark?20:12))spawnRelic();
+  for(const h of G.humans){if(!G.fac[h].alive)continue;refresh(h);for(const u of unitsOf(h))if(u.go>=0)doOrders(u)}
+  G.cur=G.humans.find(f=>G.fac[f].alive)||G.humans[0];
+ }
+ borders();updVis();checkEnd();
+ busy=false;sel=null;
+ if(NET.on){render();netPush().then(ok=>{if(!ok)return;if(G.over)endModal();else if(myTurn()){nextUnit();render();netNews()}else{closeModal();toast(L(`Turno gravado. Agora é a vez de ${netName(G.cur)}.`,`Turn saved. Now it is ${netName(G.cur)}'s turn.`));render()}});return}
+ try{localStorage.setItem(SAVEK,JSON.stringify(ser()))}catch(e){}
+ nextUnit();render();
+ showNews();
+}
+function myProps(){return G.props.map(s=>String(s).split('>')).filter(([f,o])=>o===G.player&&G.fac[f]&&G.fac[f].alive&&atWar(o,f)).map(([f])=>f)}
+function propsHtml(){const pr=myProps();return pr.length?`<h3 class="cz" style="margin-top:14px">${L('Propostas de paz','Peace proposals')}</h3>`+pr.map(f=>`<div class="row"><span style="align-self:center;flex:1">${L('Proposta de paz de','Peace proposal from')} ${esc(fname(f))}${NET.on&&isH(f)?` (${esc(netName(f))})`:''}.</span><button class="btn" data-a="accept" data-v="${f}">${L('Aceitar','Accept')}</button><button class="btn q" data-a="refuse" data-v="${f}">${L('Recusar','Refuse')}</button></div>`).join(''):''}
+function techHtml(){return !G.fac[G.player].res&&TECH.some(t=>canRes(G.player,t.id))?`<p class="sub" style="margin-top:12px">${L('Não há nenhuma investigação em curso.','Nothing is being researched.')}</p><div class="row"><button class="btn" data-a="tech">${L('Escolher tecnologia','Choose technology')}</button></div>`:''}
+function showNews(){
+ if(G.over)return endModal();
+ let h='';
+ if(G.news.length)h+=`<div class="news">${G.news.map(m=>`<p>${esc(tx(m))}</p>`).join('')}</div>`;
+ G.news=[];h+=propsHtml()+techHtml();
+ if(h)modal(`<h2>${L('Ano','Year')} ${G.year}</h2>${h}`);
+}
+function netNews(){
+ const since=(G.lastSeen&&G.lastSeen[G.player])||0,ls=G.log.filter(l=>(l.s||0)>since).slice(0,16);
+ const h=(ls.length?`<p class="sub">${L('Desde o teu último turno:','Since your last turn:')}</p><div class="news">${ls.map(l=>`<p><b>${esc(l.y)}</b> ${esc(tx(l.m))}</p>`).join('')}</div>`:'')+propsHtml()+techHtml();
+ G.news=[];modal(`<h2>${L(`Ano ${G.year}: é a tua vez`,`Year ${G.year}: your turn`)}</h2>${h||`<p>${L('Boa sorte.','Good luck.')}</p>`}`);
+}
+function endModal(){
+ const P=G.player,rank=ALLF.filter(f=>f!=='ind'&&G.fac[f].alive).sort((a,b)=>score(b)-score(a));
+ let k=G.over;if(k==='lose'||!G.fac[P].alive)k='lose';else if((k==='win'||k==='faith')&&G.winner&&G.winner!==P)k='other';else if(k==='time'&&G.winner===P)k='win';
+ const W=G.winner?fname(G.winner)+(NET.on&&isH(G.winner)?` (${netName(G.winner)})`:''):'';
+ const t=L({win:'Vitória',lose:'Derrota',time:'Fim dos tempos',faith:'Vitória do El Dorado',other:'Fim da partida'},{win:'Victory',lose:'Defeat',time:'The end of time',faith:'El Dorado victory',other:'Game over'})[k];
+ const m=L({win:`${fname(P)}: o Novo Mundo é teu.`,lose:`${fname(P)}: o teu povo desapareceu, absorvido pelos vizinhos.`,time:'Chegou o ano de 1750 e outro povo ficou à frente.',faith:`${fname(P)}: ${RELWIN} tesouros sagrados reunidos. A tua capital é o verdadeiro El Dorado.`,other:`${W}: vitória${G.over==='faith'?` ao reunir ${RELWIN} tesouros`:''}.`},{win:`${fname(P)}: the New World is yours.`,lose:`${fname(P)}: your people has vanished, absorbed by its neighbours.`,time:'The year 1750 has come and another people is ahead.',faith:`${fname(P)}: ${RELWIN} sacred treasures gathered. Your capital is the true El Dorado.`,other:`${W}: victory${G.over==='faith'?` by gathering ${RELWIN} treasures`:''}.`})[k];
+ const cont=G.over!=='lose'?`<button class="btn" data-a="cont2">${L('Continuar a jogar','Keep playing')}${G.endless?'':L(' (busca sem fim do El Dorado)',' (endless search for El Dorado)')}</button>`:'';
+ modal(`<h2>${t}</h2><p>${esc(m)}</p><div class="scroll"><table><thead><tr><th>${L('Povo','People')}</th><th class="n">${L('Cidades','Cities')}</th><th class="n">${L('Tesouros','Treasures')}</th><th class="n">${L('Pontuação','Score')}</th></tr></thead><tbody>${rank.map(f=>`<tr><td><span class="chip"><i class="sw" style="background:${FD[f].col}"></i>${esc(fname(f))}</span></td><td class="n">${citiesOf(f).length}</td><td class="n">${G.fac[f].rel||0}</td><td class="n">${score(f)}</td></tr>`).join('')}</tbody></table></div><div class="row">${cont}<button class="btn r" data-a="new">${L('Novo jogo','New game')}</button><button class="btn q" data-a="close">${L('Ver o mapa','View the map')}</button></div>${cont?`<p class="sub">${L('Continuar: o jogo segue sem data final e sem novas vitórias; só acaba se o teu povo desaparecer.','Keep playing: the game goes on with no end date and no new victories; it ends only if your people disappears.')}</p>`:''}`);
+}
+function continueGame(){
+ if(!G||!G.over||G.over==='lose')return;G.over=null;G.noWin=true;
+ if(!G.endless){G.endless=true;darkAge()}
+ log(()=>L('O reino continua para lá da história conhecida.','The realm carries on beyond known history.'));
+ closeModal();updVis();render();if(NET.on)netPush();
+}
+
+/* ---------- save ---------- */
+function encB(a){let s='';for(let i=0;i<a.length;i+=8){let b=0;for(let k=0;k<8;k++)if(a[i+k])b|=1<<k;s+=String.fromCharCode(b)}return btoa(s)}
+function decB(s){const a=new Uint8Array(N);try{const b=atob(String(s));for(let i=0;i<N;i++)a[i]=(b.charCodeAt(i>>3)>>(i&7))&1}catch(e){}return a}
+function ser(){return{v:2,era:G.era||1200,humans:G.humans,cur:G.cur,ls:G.ls||0,lastSeen:G.lastSeen||{},winner:G.winner||null,out:G.out||[],seenBy:Object.fromEntries(Object.entries(G.seenBy).map(([f,a])=>[f,encB(a)])),diff:G.diff,endless:!!G.endless,reveal:!!G.reveal,noWin:!!G.noWin,dark:!!G.dark,relics:G.relics||[],relN:G.relN||0,lastBless:G.lastBless||null,turn:G.turn,year:G.year,player:G.player,fac:G.fac,cities:G.cities,units:G.units,war:G.war,uid:G.uid,log:G.log.slice(0,60),ev:G.ev,over:G.over,props:G.props}}
+function deser(d,me){
+ if(!d||d.v!==2)throw new Error('save antigo');
+ G={...d,diff:d.diff||'normal',relics:d.relics||[],relN:d.relN||0,news:[],props:(d.props||[]).map(s=>String(s).includes('>')?String(s):s+'>'+d.player),humans:d.humans&&d.humans.length?d.humans:[d.player],lastSeen:d.lastSeen||{},seenBy:{}};
+ G.player=me||d.player;G.cur=d.cur||G.humans[0];
+ for(const f in(d.seenBy||{}))G.seenBy[f]=decB(d.seenBy[f]);
+ for(const h of[...G.humans,G.player])if(!G.seenBy[h])G.seenBy[h]=new Uint8Array(N);
+ G.seen=G.seenBy[G.player];
+ for(const f of ALLF)if(!G.fac[f])G.fac[f]={name:FD[f].n,rel:0,gold:0,sci:0,tech:[...FD[f].tech],res:null,alive:false,ni:0};
+ OCC.fill(null);CAT.fill(null);for(const c of G.cities)CAT[c.t]=c;for(const u of G.units)OCC[u.t]=u;
+ borders();updVis();sel=null;const cap=citiesOf(G.player)[0];if(cap)center(cap.t);
+}
+const loadSave=()=>{try{const s=localStorage.getItem(SAVEK),d=s?JSON.parse(s):null;return d&&d.v===2?d:null}catch(e){return null}};
+
+/* ---------- online: real players take turns, the computer plays every other people ---------- */
+const NET={ok:false,on:false,db:null,uid:null,gid:null,ver:-1,meta:null,games:[],unsub:null,host:false,loading:false,pend:null,rev:null,err:'',can:null,loaded:false,delPend:null};
+const myTurn=()=>!NET.on||(!!G&&G.cur===G.player);
+const netName=f=>{const p=NET.meta&&NET.meta.players&&NET.meta.players[f];return p&&p.name?String(p.name).slice(0,24):fname(f)};
+const netMe=m=>{if(!m||!m.players)return null;for(const f of PLAY){const p=m.players[f];if(p&&p.uid===NET.uid)return f}return null};
+function myName(){let n='';try{n=localStorage.getItem('brasilia-name')||''}catch(e){}return n.trim().slice(0,24)||L('Jogador','Player')}
+async function netInit(){
+ try{
+  if(!window.claude||!window.claude.use)return;
+  const db=await window.claude.use('db');if(!db)return;
+  const user=await window.claude.use('user');const uid=user?await user.id():null;if(!uid)return;
+  NET.db=db;NET.uid=uid;NET.ok=true;try{NET.can=user.can?await user.can('data.write'):null}catch(e){}
+  const lt=setTimeout(()=>{if(!NET.loaded){NET.err='slow';renderLobby()}},10000);
+  db.collection('games').orderBy('upd','desc').limit(30).onSnapshot(s=>{if(!s.metadata.fromCache){NET.loaded=true;clearTimeout(lt);NET.err=''}NET.games=s.docs.filter(d=>d.exists).map(d=>({...d.data(),id:d.id}));renderLobby()},()=>{clearTimeout(lt);NET.err='down';renderLobby()});
+  renderLobby();
+ }catch(e){}
+}
+function netErr(e){const c=e&&e.code;toast(c==='invalid_argument'?L('Sem permissão para gravar: pede ao dono da página acesso de edição.','No permission to save: ask the page owner for edit access.'):c==='quota_exceeded'?L('O espaço de dados desta página está cheio: apaga jogos antigos.','This page\'s data space is full: delete old games.'):L('Erro de ligação. Tenta outra vez.','Connection error. Try again.'))}
+const gameOf=id=>NET.games.find(x=>x.id===id);
+async function netCreate(){
+ if(!NET.ok)return;const id=Date.now().toString(36)+Math.floor(R()*1e6).toString(36),now=Date.now();
+ try{await NET.db.doc('games/'+id).set({v:2,status:'lobby',host:NET.uid,hostName:myName(),players:{[pick]:{uid:NET.uid,name:myName()}},opts:{diff,endless,reveal:revealOpt,era},created:now,upd:now,ver:0,slot:0,nch:0,cur:null,year:FD[pick].eu?1492:era,turn:1,over:null});toast(L('Jogo criado. Os outros jogadores abrem esta página, escolhem «Online» e entram pela lista.','Game created. The other players open this page, choose "Online" and join from the list.'))}catch(e){netErr(e)}
+}
+async function netJoin(id){
+ const g=gameOf(id);if(!g||g.status!=='lobby')return;const pl=g.players||{},me=netMe(g);
+ if(pl[pick]&&pl[pick].uid&&pl[pick].uid!==NET.uid)return toast(L('Esse povo já foi escolhido por outro jogador.','Another player has already chosen that people.'));
+ const up={[pick]:{uid:NET.uid,name:myName()}};if(me&&me!==pick)up[me]=null;
+ try{await NET.db.doc('games/'+id).update({players:up,upd:Date.now()})}catch(e){netErr(e)}
+}
+async function netLeave(id){const me=netMe(gameOf(id));if(!me)return;try{await NET.db.doc('games/'+id).update({players:{[me]:null},upd:Date.now()})}catch(e){netErr(e)}}
+async function netDel(id){
+ if(NET.delPend!==id){NET.delPend=id;toast(L('Clica outra vez em Apagar para confirmar.','Click Delete again to confirm.'));return}NET.delPend=null;
+ try{for(let s=0;s<2;s++)for(let k=0;k<12;k++)await NET.db.doc(`games/${id}/st/${s}_${k}`).delete();await NET.db.doc('games/'+id).delete();toast(L('Jogo apagado.','Game deleted.'))}catch(e){netErr(e)}
+}
+async function netStart(id){
+ const g=gameOf(id);if(!g||g.host!==NET.uid||g.status!=='lobby')return;
+ const pl=g.players||{},hs=PLAY.filter(f=>pl[f]&&pl[f].uid),me=netMe(g);
+ if(!me)return toast(L('Entra no jogo com um povo antes de começar.','Join the game with a people before starting.'));
+ const o=g.opts||{};diff=['facil','normal','dificil'].includes(o.diff)?o.diff:'normal';endless=!!o.endless;revealOpt=!!o.reveal;era=o.era===1492?1492:1200;
+ NET.gid=id;NET.on=true;NET.host=true;NET.meta=g;NET.ver=0;NET.rev=null;
+ newGame(me,hs);
+ if(!await netPush()){netClose();startScreen();return}
+ netSub(id);begin();netNews();
+}
+function netOpen(id){const g=gameOf(id);if(!g||!netMe(g))return;NET.gid=id;NET.on=true;NET.ver=-1;NET.meta=g;NET.host=g.host===NET.uid;NET.rev=null;G=null;toast(L('A carregar o jogo…','Loading the game…'));netSub(id)}
+function netSub(id){
+ if(NET.unsub)NET.unsub();
+ NET.unsub=NET.db.doc('games/'+id).onSnapshot(s=>{
+  if(!NET.on||NET.gid!==id)return;
+  if(!s.exists){toast(L('Este jogo foi apagado.','This game has been deleted.'));netClose();startScreen();return}
+  const m=s.data();NET.meta=m;NET.host=m.host===NET.uid;
+  if(m.status==='play'&&(m.ver|0)>NET.ver)netLoad(m);else if(G)render();
+ },()=>toast(L('Perdeu-se a ligação ao jogo. Volta a abrir a página.','Lost the connection to the game. Reopen the page.')));
+}
+async function netLoad(m){
+ if(NET.loading){NET.pend=m;return}NET.loading=true;
+ try{
+  const parts=[];for(let k=0;k<(m.nch|0);k++){const s=await NET.db.doc(`games/${NET.gid}/st/${m.slot|0}_${k}`).get();if(!s.exists)throw new Error('parte em falta');parts.push(String(s.data().s||''))}
+  const me=netMe(m);if(!me)throw new Error('não estás neste jogo');
+  const first=!G||NET.ver<0,camS={...cam};
+  deser(JSON.parse(parts.join('')),me);
+  if(!first){Object.assign(cam,camS);clampCam()}
+  if(NET.rev!=null){G.reveal=NET.rev;updVis()}
+  NET.ver=m.ver|0;
+  if(first)begin();
+  render();
+  if(G.over)endModal();else if(myTurn()){nextUnit();render();netNews()}else if(first)closeModal();
+  if(!G.fac[G.player].alive)toast(L('O teu povo desapareceu: podes continuar a ver a partida.','Your people has vanished: you can keep watching the game.'));
+ }catch(e){toast(L('Não foi possível carregar o jogo.','Could not load the game.'))}
+ NET.loading=false;if(NET.pend){const p=NET.pend;NET.pend=null;if((p.ver|0)>NET.ver)netLoad(p)}
+}
+async function netPush(){
+ const ref=NET.db.doc('games/'+NET.gid);
+ try{
+  const m=(await ref.get()).data();
+  if(!m||(m.ver|0)!==Math.max(0,NET.ver)){toast(L('Outro jogador gravou primeiro: a carregar o estado atual.','Another player saved first: loading the current state.'));NET.ver=-1;if(m)netLoad(m);return false}
+  const s=JSON.stringify(ser()),CH=90000,n=Math.ceil(s.length/CH),nv=(m.ver|0)+1,slot=nv%2;
+  for(let k=0;k<n;k++)await NET.db.doc(`games/${NET.gid}/st/${slot}_${k}`).set({s:s.slice(k*CH,(k+1)*CH)});
+  await ref.update({ver:nv,slot,nch:n,cur:G.cur,year:G.year,turn:G.turn,over:G.over||null,status:'play',upd:Date.now()});
+  NET.ver=nv;return true;
+ }catch(e){netErr(e);NET.ver=-1;if(NET.meta)netLoad(NET.meta);return false}
+}
+function netClose(){if(NET.unsub)NET.unsub();NET.unsub=null;NET.on=false;NET.gid=null;NET.ver=-1;NET.meta=null;G=null;sel=null}
+const optTxt=o=>{o=o||{};return [L({facil:'Fácil',normal:'Normal',dificil:'Difícil'},{facil:'Easy',normal:'Normal',dificil:'Hard'})[o.diff]||'Normal',L('início','start')+' '+(o.era===1492?1492:1200),o.endless?L('busca sem fim do El Dorado','endless search for El Dorado'):L('até 1750','until 1750'),o.reveal?L('mapa revelado','map revealed'):L('com nevoeiro','fog of war')].join(' · ')};
+function renderLobby(){
+ const box=$('#onl'),el=$('#online');if(!box||!el)return;
+ box.hidden=mode!=='online';$('#solo').hidden=mode!=='solo';
+ const nn=$('#nname');if(nn&&!nn.value&&document.activeElement!==nn)nn.value=myName()===L('Jogador','Player')?'':myName();
+ const pn=trN(FD[pick].n);
+ $('#ncBtn').textContent=L(`Criar jogo online com ${pn}`,`Create online game with ${pn}`);$('#ncBtn').disabled=!NET.ok||NET.can===false;
+ if(!NET.ok){el.innerHTML=`<p class="sub">${L('O modo online ainda está em desenvolvimento e não está disponível aqui. A ligar…','Online mode is still being worked on and is not available here. Connecting…')}</p>`;return}
+ let h='';
+ if(NET.can===false)h+=`<p class="sub">${L('Tens acesso só de leitura a esta página: podes ver os jogos, mas não criar nem jogar. Pede ao dono acesso de edição.','You have read-only access to this page: you can see the games but not create or play them. Ask the owner for edit access.')}</p>`;
+ if(NET.err)h+=`<p class="sub">${NET.err==='slow'?L('Ainda não foi possível ler a lista de jogos.','The game list could not be read yet.'):L('A lista de jogos online não está disponível.','The online game list is not available.')}</p>`;
+ const gl=NET.games.filter(g=>g.status==='lobby'||g.status==='play');
+ if(!gl.length)h+=`<p class="sub">${NET.loaded?L('Ainda não há jogos. Cria um e diz aos outros jogadores para abrirem esta página.','No games yet. Create one and tell the other players to open this page.'):L('A carregar a lista de jogos…','Loading the game list…')}</p>`;
+ for(const g of gl){
+  const pl=g.players||{},fs=PLAY.filter(f=>pl[f]&&pl[f].uid),me=netMe(g),host=g.host===NET.uid,taken=pl[pick]&&pl[pick].uid&&pl[pick].uid!==NET.uid,gid=esc(g.id);
+  const chips=fs.map(f=>`<span class="chip"><i class="sw" style="background:${FD[f].col}"></i>${esc(trN(FD[f].n))}: ${esc(String(pl[f].name||'?').slice(0,24))}${g.status==='play'&&g.cur===f&&!g.over?' ◀':''}</span>`).join('');
+  const cf=PLAY.includes(g.cur)?g.cur:null;
+  const st=g.status==='lobby'?L('à espera de jogadores','waiting for players'):`${L('ano','year')} ${+g.year||1200}${g.over?L(' · terminado',' · finished'):cf?` · ${L('vez de','turn of')} ${esc(trN(FD[cf].n))}`:''}`;
+  let b='';
+  if(g.status==='lobby'){
+   if(!me)b+=`<button class="btn" data-a="njoin" data-v="${gid}" ${taken?'disabled':''}>${L('Entrar com','Join with')} ${esc(pn)}</button>`;
+   else{if(pick!==me)b+=`<button class="btn q" data-a="njoin" data-v="${gid}" ${taken?'disabled':''}>${L('Mudar para','Switch to')} ${esc(pn)}</button>`;b+=`<button class="btn q" data-a="nleave" data-v="${gid}">${L('Sair','Leave')}</button>`}
+   if(host)b+=`<button class="btn r" data-a="nstart" data-v="${gid}" ${me?'':'disabled'}>${L('Começar','Start')} (${fs.length} ${L('jogador'+(fs.length>1?'es':''),'player'+(fs.length>1?'s':''))})</button>`;
+  }else if(me)b+=`<button class="btn r" data-a="nopen" data-v="${gid}">${g.cur===me&&!g.over?L('Jogar: é a tua vez','Play: your turn'):L('Abrir','Open')}</button>`;
+  if(host)b+=`<button class="btn q" data-a="ndel" data-v="${gid}">${L('Apagar','Delete')}</button>`;
+  h+=`<div class="lob"><div><b>${L('Jogo de','Game of')} ${esc(String(g.hostName||'?').slice(0,24))}</b> <span class="sub">· ${st} · ${esc(optTxt(g.opts))}</span></div><div class="lch">${chips||`<span class="sub">${L('sem jogadores','no players')}</span>`}</div>${b?`<div class="row" style="margin-top:6px">${b}</div>`:''}</div>`;
+ }
+ el.innerHTML=h;
+}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='nname'){try{localStorage.setItem('brasilia-name',e.target.value.trim().slice(0,24))}catch(x){}}});
+
+/* ---------- rendering ---------- */
+const cv=$('#cv'),ctx=cv.getContext('2d');let dpr=1;
+const CORN=[0,1,2,3,4,5].map(k=>{const a=Math.PI/180*(60*k-30);return[Math.cos(a),Math.sin(a)]});
+function hexPath(x,y,s){ctx.beginPath();for(let k=0;k<6;k++){const[a,b]=CORN[k];k?ctx.lineTo(x+a*s,y+b*s):ctx.moveTo(x+a*s,y+b*s)}ctx.closePath()}
+function lum(h){const n=parseInt(h.slice(1),16);return((n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11)/255}
+let PREV=null;
+function prevCities(){if(PREV)return PREV;PREV=[];for(const f in START)for(const[n,lon,lat]of START[f]){let b=0,bd=1e9;for(const t of T){if(!t.land)continue;const d=d2(t,lon,lat);if(d<bd){bd=d;b=t.i}}PREV.push({name:n,own:f,t:b,pop:2,bld:[],cap:false})}return PREV}
+function center(t){const W=cv.clientWidth||800,H=cv.clientHeight||600;cam.x=T[t].x*cam.z-W/2;cam.y=T[t].y*cam.z-H/2;clampCam()}
+function minZ(){const W=cv.clientWidth||800,H=cv.clientHeight||600;return Math.min(W/(SQ3*S*(COLS+.5)),H/(1.5*S*ROWS+S))*.98}
+function clampCam(){const W=cv.clientWidth||800,H=cv.clientHeight||600;cam.z=Math.min(220,Math.max(minZ(),cam.z));const mw=(SQ3*S*(COLS+.5))*cam.z,mh=(1.5*S*ROWS+S)*cam.z;cam.x=Math.max(Math.min(cam.x,mw-W),Math.min(0,mw-W));cam.y=Math.max(Math.min(cam.y,mh-H),Math.min(0,mh-H));if(mw<W)cam.x=(mw-W)/2;if(mh<H)cam.y=(mh-H)/2}
+function details(t,x,y,s){
+ if(s<8)return;const k=s/20;
+ if(t.ter===FOREST){ctx.fillStyle='#2f4a22';for(const[dx,dy]of[[-6,2],[5,3],[0,-5]]){ctx.beginPath();ctx.moveTo(x+dx*k,y+(dy-7)*k);ctx.lineTo(x+(dx+5)*k,y+(dy+3)*k);ctx.lineTo(x+(dx-5)*k,y+(dy+3)*k);ctx.fill()}}
+ else if(t.ter===HILLS){ctx.strokeStyle='#76603a';ctx.lineWidth=Math.max(1,1.6*k);for(const[dx,dy]of[[-5,3],[5,-2]]){ctx.beginPath();ctx.arc(x+dx*k,y+(dy+4)*k,6*k,Math.PI*1.15,Math.PI*1.85);ctx.stroke()}}
+ else if(t.ter===MOUNT){ctx.fillStyle='#62564a';ctx.beginPath();ctx.moveTo(x-11*k,y+8*k);ctx.lineTo(x,y-11*k);ctx.lineTo(x+11*k,y+8*k);ctx.fill();ctx.fillStyle='#7b6e60';ctx.beginPath();ctx.moveTo(x,y-11*k);ctx.lineTo(x+11*k,y+8*k);ctx.lineTo(x+2*k,y+8*k);ctx.fill();ctx.fillStyle='#f1ebe0';ctx.beginPath();ctx.moveTo(x-3.6*k,y-5*k);ctx.lineTo(x,y-11*k);ctx.lineTo(x+3.6*k,y-5*k);ctx.fill()}
+ else if(t.ter===DESERT){ctx.fillStyle='#c4a36a';for(const[dx,dy]of[[-6,-2],[4,-5],[1,5],[7,3]]){ctx.fillRect(x+dx*k,y+dy*k,1.6*k,1.6*k)}}
+ else if(t.ter===COAST&&s>14){ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-6*k,y);ctx.quadraticCurveTo(x-3*k,y-3*k,x,y);ctx.quadraticCurveTo(x+3*k,y+3*k,x+6*k,y);ctx.stroke()}
+}
+function glyph(g,x,y,s,col){
+ ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=Math.max(1.4,s*.13);ctx.lineCap='round';ctx.lineJoin='round';const k=s/10;ctx.beginPath();
+ if(g==='club'){ctx.moveTo(x-4*k,y+5*k);ctx.lineTo(x+3*k,y-4*k);ctx.stroke();ctx.beginPath();ctx.arc(x+3.4*k,y-4.4*k,2.2*k,0,7);ctx.fill()}
+ else if(g==='spear'){ctx.moveTo(x,y+6*k);ctx.lineTo(x,y-3*k);ctx.stroke();ctx.beginPath();ctx.moveTo(x,y-7*k);ctx.lineTo(x+2.6*k,y-2.6*k);ctx.lineTo(x-2.6*k,y-2.6*k);ctx.fill()}
+ else if(g==='bow'){ctx.arc(x-2*k,y,6*k,-1.1,1.1);ctx.stroke();ctx.beginPath();ctx.moveTo(x+.7*k,y-5.3*k);ctx.lineTo(x+.7*k,y+5.3*k);ctx.moveTo(x-5*k,y);ctx.lineTo(x+5*k,y);ctx.stroke()}
+ else if(g==='horse'||g==='horse2'){ctx.arc(x,y,5*k,Math.PI*.85,Math.PI*2.15);ctx.stroke();if(g==='horse2'){ctx.beginPath();ctx.moveTo(x-5*k,y+5.5*k);ctx.lineTo(x+5*k,y+5.5*k);ctx.stroke()}}
+ else if(g==='shield'){ctx.rect(x-4*k,y-5.5*k,8*k,11*k);ctx.stroke();ctx.beginPath();ctx.moveTo(x,y-5.5*k);ctx.lineTo(x,y+5.5*k);ctx.stroke()}
+ else if(g==='wheel'){ctx.arc(x,y,5*k,0,7);ctx.stroke();ctx.beginPath();for(let a=0;a<3;a++){const r=a*Math.PI/3;ctx.moveTo(x+Math.cos(r)*5*k,y+Math.sin(r)*5*k);ctx.lineTo(x-Math.cos(r)*5*k,y-Math.sin(r)*5*k)}ctx.stroke()}
+ else if(g==='run'){ctx.moveTo(x-5*k,y-4*k);ctx.lineTo(x-1*k,y);ctx.lineTo(x-5*k,y+4*k);ctx.moveTo(x,y-4*k);ctx.lineTo(x+4*k,y);ctx.lineTo(x,y+4*k);ctx.stroke()}
+ else if(g==='gun'){ctx.moveTo(x-6*k,y+4*k);ctx.lineTo(x+6*k,y-4*k);ctx.moveTo(x-6*k,y+4*k);ctx.lineTo(x-4*k,y+6.5*k);ctx.lineTo(x-2*k,y+3*k);ctx.stroke()}
+ else if(g==='ladder'){ctx.moveTo(x-3*k,y+6*k);ctx.lineTo(x-3*k,y-6*k);ctx.moveTo(x+3*k,y+6*k);ctx.lineTo(x+3*k,y-6*k);for(let i=-1;i<=1;i++){ctx.moveTo(x-3*k,y+i*3.5*k);ctx.lineTo(x+3*k,y+i*3.5*k)}ctx.stroke()}
+ else if(g==='house'){ctx.moveTo(x-5*k,y+5*k);ctx.lineTo(x-5*k,y-1*k);ctx.lineTo(x,y-6*k);ctx.lineTo(x+5*k,y-1*k);ctx.lineTo(x+5*k,y+5*k);ctx.closePath();ctx.stroke()}
+}
+function draw(){
+ const W=cv.clientWidth,H=cv.clientHeight;ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.fillStyle='#132f44';ctx.fillRect(0,0,W,H);
+ const z=cam.z,hs=S*z,pre=!G;
+ const r0=Math.max(0,Math.floor((cam.y/z-S)/(1.5*S))-1),r1=Math.min(ROWS-1,Math.ceil((cam.y+H)/z/(1.5*S))+1);
+ const c0=Math.max(0,Math.floor(cam.x/z/(SQ3*S))-1),c1=Math.min(COLS-1,Math.ceil((cam.x+W)/z/(SQ3*S))+1);
+ const L=[];for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++)L.push(r*COLS+c);
+ const seen=i=>pre||isSeen(i),vis=i=>pre||VIS[i];
+ for(const i of L){const t=T[i],x=t.x*z-cam.x,y=t.y*z-cam.y;hexPath(x,y,hs+.6);
+  if(!seen(i)){ctx.fillStyle='#0c1216';ctx.fill();continue}
+  ctx.fillStyle=TCOL[t.ter];ctx.fill();
+  if(t.land){const a=(t.v-.5)*.22;ctx.fillStyle=a>0?`rgba(0,0,0,${a})`:`rgba(255,250,230,${-a})`;ctx.fill()}
+  details(t,x,y,hs)}
+ if(!pre){
+  for(const i of L){const o=OWN[i];if(!o||!isSeen(i))continue;const t=T[i],x=t.x*z-cam.x,y=t.y*z-cam.y,col=FD[o].col;
+   hexPath(x,y,hs+.6);ctx.fillStyle=col+'33';ctx.fill();
+   ctx.strokeStyle=col;ctx.lineWidth=Math.max(1.5,hs*.13);ctx.lineCap='round';
+   for(const[d,j]of NB[i])if(OWN[j]!==o){const[a,b]=EDGE[d],s=hs*.9;ctx.beginPath();ctx.moveTo(x+CORN[a][0]*s,y+CORN[a][1]*s);ctx.lineTo(x+CORN[b][0]*s,y+CORN[b][1]*s);ctx.stroke()}}
+  for(const i of L)if(isSeen(i)&&!VIS[i]){const t=T[i];hexPath(t.x*z-cam.x,t.y*z-cam.y,hs+.6);ctx.fillStyle='rgba(8,12,16,.45)';ctx.fill()}
+ }
+ const su=selUnit();
+ if(su&&su.own===G.player&&su.mv>0){const rc=reach(su);ctx.lineWidth=1.5;
+  for(const[j]of rc){const t=T[j];if(t.c<c0||t.c>c1||t.r<r0||t.r>r1)continue;hexPath(t.x*z-cam.x,t.y*z-cam.y,hs*.92);ctx.fillStyle='rgba(255,255,255,.2)';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.55)';ctx.stroke()}
+  if(isMil(su))for(const[,j]of NB[su.t]){const e=OCC[j],ct=CAT[j],o=e?e.own:ct?ct.own:null;if(!o||o===su.own||!atWar(su.own,o)||(!VIS[j]))continue;const t=T[j];hexPath(t.x*z-cam.x,t.y*z-cam.y,hs*.9);ctx.strokeStyle='#ff4b3e';ctx.lineWidth=Math.max(2.5,hs*.14);ctx.stroke()}}
+ if(su&&su.own===G.player&&hover>=0&&hover!==su.t){const p=findPath(su,hover);if(p){let mv=su.mv,turn=0;for(const j of p){const c=enterCost(su.own,j);if(mv<=0){turn++;mv=ut(su).m}mv-=c;const t=T[j];ctx.fillStyle=turn?'rgba(241,230,204,.55)':'#fff';ctx.beginPath();ctx.arc(t.x*z-cam.x,t.y*z-cam.y,Math.max(2.5,hs*.16),0,7);ctx.fill()}}}
+ drawLabels(z,hs,W,H,pre);
+ const cities=pre?prevCities():G.cities;
+ for(const c of cities){if(!seen(c.t))continue;const t=T[c.t];if(t.c<c0||t.c>c1||t.r<r0||t.r>r1)continue;
+  const x=t.x*z-cam.x,y=t.y*z-cam.y,col=FD[c.own].col,s=Math.max(5,hs*.62);
+  if(hs<9){ctx.fillStyle=col;ctx.strokeStyle='#1a1410';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,Math.max(3.5,hs*.5),0,7);ctx.fill();ctx.stroke();continue}
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x+s*.15,y+s*.85,s*1.05,s*.32,0,0,7);ctx.fill();
+  ctx.fillStyle=col;ctx.strokeStyle=c.bld.includes('muralhas')?'#f1e6cc':'#1a1410';ctx.lineWidth=Math.max(1.5,s*.14);
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  if(FD[c.own].eu){ctx.beginPath();ctx.rect(x-s,y-s*.55,s*2,s*1.3);ctx.fill();ctx.stroke();
+   for(let k=0;k<4;k++){ctx.beginPath();ctx.rect(x-s+k*s*.58,y-s*.88,s*.3,s*.33);ctx.fill();ctx.stroke()}
+   ctx.fillStyle=lum(col)>.6?'#1d140f':'#fff';ctx.font=`700 ${Math.round(s*.85)}px 'Alegreya Sans',sans-serif`;ctx.fillText(c.pop,x,y+s*.12)}
+  else{for(const[w,t0,h]of[[1.15,.05,.7],[.8,-.4,.45],[.48,-.8,.4],[.22,-1.05,.25]]){ctx.beginPath();ctx.rect(x-s*w,y+s*t0,s*w*2,s*h);ctx.fill();ctx.stroke()}
+   ctx.fillStyle=lum(col)>.6?'#1d140f':'#fff';ctx.font=`700 ${Math.round(s*.66)}px 'Alegreya Sans',sans-serif`;ctx.fillText(c.pop,x,y+s*.42)}
+  if(c.cap){ctx.fillStyle='#f1e6cc';ctx.beginPath();ctx.arc(x+s,y-s*.88,s*.24,0,7);ctx.fill()}
+  const fs=Math.max(11,Math.min(15,hs*.48));ctx.font=`700 ${fs}px 'Alegreya SC',Georgia,serif`;const w=ctx.measureText(c.name).width+10,ly=y+s*.95+fs*.75;
+  ctx.fillStyle='rgba(28,20,16,.86)';ctx.beginPath();ctx.roundRect?ctx.roundRect(x-w/2,ly-fs*.68,w,fs*1.36,4):ctx.rect(x-w/2,ly-fs*.68,w,fs*1.36);ctx.fill();
+  ctx.fillStyle=col;ctx.fillRect(x-w/2,ly-fs*.68,3,fs*1.36);ctx.fillStyle='#f1e6cc';ctx.fillText(c.name,x+1,ly+1)}
+ if(!pre&&G.relics)for(const r of G.relics){if(!isSeen(r.t))continue;const t=T[r.t];if(t.c<c0||t.c>c1||t.r<r0||t.r>r1)continue;
+  const x=t.x*z-cam.x,y=t.y*z-cam.y,s=Math.max(5,hs*.45);
+  ctx.fillStyle='rgba(244,197,66,.28)';ctx.beginPath();ctx.arc(x,y,s*1.35,0,7);ctx.fill();
+  ctx.strokeStyle='#f4c542';ctx.lineWidth=Math.max(1.5,s*.14);ctx.lineCap='round';ctx.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4;ctx.moveTo(x+Math.cos(a)*s*.62,y+Math.sin(a)*s*.62);ctx.lineTo(x+Math.cos(a)*s*1.05,y+Math.sin(a)*s*1.05)}ctx.stroke();
+  ctx.fillStyle='#f4c542';ctx.strokeStyle='#3a2508';ctx.lineWidth=Math.max(1.5,s*.14);ctx.beginPath();ctx.arc(x,y,s*.5,0,7);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#3a2508';ctx.beginPath();ctx.arc(x,y,s*.14,0,7);ctx.fill()}
+ if(!pre)for(const u of G.units){if(!VIS[u.t])continue;const t=T[u.t];if(t.c<c0||t.c>c1||t.r<r0||t.r>r1)continue;
+  const inC=!!CAT[u.t],r=Math.max(5,hs*(inC?.4:.52));let x=t.x*z-cam.x,y=t.y*z-cam.y;if(inC){x-=hs*.62;y-=hs*.5}
+  const col=FD[u.own].col,isS=su===u;
+  if(isS){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r+4,0,7);ctx.stroke()}
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x+1,y+r*.9,r*.9,r*.3,0,0,7);ctx.fill();
+  ctx.fillStyle=col;ctx.strokeStyle='#1a1410';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.stroke();
+  glyph(UT[u.type].g,x,y,r*.95,lum(col)>.6?'#1d140f':'#fff');
+  if(u.hp<10){ctx.fillStyle='#1a1410';ctx.fillRect(x-r,y+r+2,r*2,4);ctx.fillStyle=u.hp>5?'#8fbf4a':u.hp>2?'#e0a33a':'#d0343f';ctx.fillRect(x-r,y+r+2,r*2*u.hp/10,4)}
+  if(u.own===G.player&&u.mv>0&&!u.fort&&u.go<0){ctx.fillStyle='#fff';ctx.strokeStyle='#1a1410';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x+r*.75,y-r*.75,Math.max(2.5,r*.22),0,7);ctx.fill();ctx.stroke()}
+  if(u.fort){ctx.strokeStyle='#f1e6cc';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r+2,Math.PI*.15,Math.PI*.85);ctx.stroke()}}
+}
+const LBL=[
+ [-100.5,21.3,[[0,'Anáhuac'],[1428,'Império Asteca'],[1521,'Nova Espanha']]],[-89.2,19.6,[[0,'Mayab'],[1527,'Yucatán']]],[-106,28,[[0,'Aridoamérica']]],[-116,40.5,[[0,'Grande Bacia']]],
+ [-109,34.3,[[0,'Oasisamérica'],[1598,'Novo México']]],[-100,42.5,[[0,'Grandes Planícies']]],[-101,33.3,[[0,''],[1700,'Comanchería']]],[-89,35.8,[[0,'Mississípi']]],[-82.5,39.6,[[0,'Bosques do Leste']]],
+ [-72.5,48.2,[[0,''],[1608,'Nova França']]],[-71.3,43.6,[[0,''],[1620,'Nova Inglaterra']]],[-78.6,37.2,[[0,''],[1607,'Virgínia']]],[-74.6,41.6,[[0,''],[1624,'Nova Holanda'],[1664,'Nova Iorque']]],[-82.2,28.3,[[0,''],[1513,'Flórida']]],
+ [-120.3,37.3,[[0,''],[1542,'Califórnia']]],[-121.5,46.5,[[0,'Costa Noroeste']]],[-85.5,44.6,[[0,'Grandes Lagos']]],[-56,48.8,[[0,'Vinlândia'],[1497,'Terra Nova']]],
+ [-79.3,21.9,[[0,'Cuba']]],[-70.8,19.2,[[0,'Ayiti'],[1493,'La Española']]],[-66.5,18.7,[[0,'Borikén'],[1508,'Puerto Rico']]],[-77.4,18.25,[[0,'Xaymaca'],[1494,'Jamaica']]],[-62.5,15,[[0,'Pequenas Antilhas']]],
+ [-74,6.8,[[0,'Muyquytá'],[1538,'Nova Granada']]],[-67.5,7.6,[[0,'Llanos']]],[-57.5,4.3,[[0,'Guianas']]],[-63,-5,[[0,'Amazónia']]],[-79.4,-7.6,[[0,'Chimor']]],
+ [-75.5,-10.5,[[0,'Andes'],[1438,'Tawantinsuyu'],[1542,'Peru']]],[-67.5,-18.5,[[0,'Altiplano'],[1438,'Collasuyu'],[1559,'Charcas']]],[-70.9,-29.5,[[0,'Chile']]],[-72.3,-39.6,[[0,'Wallmapu'],[1550,'Araucanía']]],
+ [-68.5,-46.5,[[0,'Patagónia']]],[-62,-35.6,[[0,'Pampa']]],[-61,-23.5,[[0,'Gran Chaco']]],[-56,-26.5,[[0,'Paraguai']]],[-46.5,-11.5,[[0,'Pindorama'],[1500,'Terra de Vera Cruz'],[1530,'Brasil']]],
+ [-44.5,-19.2,[[0,''],[1695,'Minas Gerais']]],[-109.4,-26.4,[[0,'Rapa Nui']]],[-90.4,0.2,[[0,''],[1535,'Galápagos']]],[-59.2,-50.9,[[0,''],[1600,'Malvinas']]],[-68,-54.2,[[0,'Karukinka'],[1520,'Terra do Fogo']]]
+];
+const HIL=new Set(['Pindorama','Terra de Vera Cruz','Brasil']);
+function drawLabels(z,hs,W,H,pre){
+ const yr=pre?era:G.year,fs=Math.max(13,Math.min(34,hs*1.05));
+ ctx.font=`700 ${fs}px 'Alegreya SC',Georgia,serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+ for(const[lon,lat,names]of LBL){let n=names[0][1];for(const[y,v]of names)if(yr>=y)n=v;if(!n)continue;
+  const[mx,my]=MP(lon,lat),x=mx*z-cam.x,y=my*z-cam.y;if(x<-200||y<-50||x>W+200||y>H+50)continue;
+  if(!pre){const i=tileAt(x,y);if(i<0||!isSeen(i))continue}
+  const hi=HIL.has(n);if(LANG==='en'&&LBL_EN[n])n=LBL_EN[n];
+  ctx.lineWidth=3;ctx.strokeStyle='rgba(243,233,210,.35)';ctx.strokeText(n,x,y);
+  ctx.fillStyle=hi?'rgba(8,72,44,.8)':'rgba(40,26,14,.55)';ctx.fillText(n,x,y)}
+}
+let raf=0;function redraw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})}
+function resize(){dpr=window.devicePixelRatio||1;cv.width=Math.round(cv.clientWidth*dpr);cv.height=Math.round(cv.clientHeight*dpr);clampCam();draw()}
+const ro=new ResizeObserver(resize);ro.observe($('#stage'));
+
+/* ---------- UI ---------- */
+const selUnit=()=>sel&&sel.k==='u'?G.units.find(u=>u.id===sel.id)||null:null;
+const selCity=()=>sel&&sel.k==='c'?G.cities.find(c=>c.id===sel.id)||null:null;
+function waiting(){return G?unitsOf(G.player).filter(u=>u.mv>0&&!u.fort&&u.go<0):[]}
+function nextUnit(cur){const w=waiting().filter(u=>u!==cur);if(w.length){sel={k:'u',id:w[0].id};const t=T[w[0].t],W=cv.clientWidth,H=cv.clientHeight,x=t.x*cam.z-cam.x,y=t.y*cam.z-cam.y;if(x<40||y<40||x>W-40||y>H-40)center(w[0].t)}}
+function renderTop(){
+ const P=G.player,F=G.fac[P],inc=income(P);
+ $('#hFac').innerHTML=`<i class="sw" style="background:${FD[P].col}"></i>${esc(fname(P))}`;
+ $('#hYear').innerHTML=`<b>${L('Ano','Year')} ${G.year}</b> <small>${L('turno','turn')} ${G.turn}</small>`;
+ $('#hGold').innerHTML=`${L('Ouro','Gold')} <b>${F.gold}</b> <small>${inc.g>=0?'+':''}${inc.g}</small>`;
+ $('#hSci').innerHTML=F.res?`${esc(TBY[F.res].n)} <b>${Math.min(F.sci,techCost(P,F.res))}/${techCost(P,F.res)}</b> <small>+${inc.s}</small>`:`${L('Ciência','Science')} <b>${F.sci}</b> <small>+${inc.s}${L(', sem investigação',', no research')}</small>`;
+ const hn=$('#hNet');hn.hidden=!NET.on;if(NET.on)hn.innerHTML=G.over?L('Partida terminada','Game over'):myTurn()?`<b>${L('É a tua vez','Your turn')}</b>`:`${L('Vez de','Turn of')} <b>${esc(netName(G.cur))}</b>`;
+ $('#endT').classList.toggle('wait',NET.on&&!myTurn());
+ const hr=$('#hRel');hr.hidden=!G.endless&&!F.rel;hr.innerHTML=`${L('Tesouros','Treasures')} <b>${F.rel||0}</b>${G.endless&&!G.noWin?`<small>/${RELWIN}</small>`:''}`;
+ $('#revB').textContent=G.reveal?L('Esconder mapa','Hide map'):L('Revelar mapa','Reveal map');
+ const w=waiting().length;if(NET.on&&!myTurn())$('#endS').textContent=L('à espera de ','waiting for ')+netName(G.cur);else $('#endS').textContent=w?L(`${w} unidade${w>1?'s':''} à espera`,`${w} unit${w>1?'s':''} waiting`):L('todas as ordens dadas','all orders given');
+}
+function unitPanel(u){
+ const s=ut(u),mine=u.own===G.player,c=CAT[u.t];
+ return `<h2>${esc(s.n)}</h2><div class="sub">${esc(fname(u.own))}${u.fort?L(' · fortificada',' · fortified'):''}</div>
+ <div class="kv"><span>${L('Ataque','Attack')}</span><span>${s.a}</span><span>${L('Defesa','Defence')}</span><span>${s.d}</span><span>${L('Movimento','Movement')}</span><span>${u.mv} ${L('de','of')} ${s.m}</span><span>${L('Vida','Health')}</span><span>${u.hp}/10</span><span>${L('Terreno','Terrain')}</span><span>${TERN[T[u.t].ter]}${DEFM[T[u.t].ter]!==1?` (${L('defesa','defence')} ×${DEFM[T[u.t].ter]})`:''}</span></div>
+ ${UDESC[u.type]?`<p class="sub">${UDESC[u.type]}</p>`:''}
+ ${mine?`<div class="row">${u.type==='colono'?(siteOk(u.t,u.own)?`<button class="btn" data-a="found">${L('Fundar cidade (B)','Found city (B)')}</button>`:`<button class="btn" data-a="sendc" data-v="${u.id}">${L('Ir para um bom local','Go to a good site')}</button>`):`<button class="btn q" data-a="fort">${L('Fortificar (F)','Fortify (F)')}</button>`}<button class="btn q" data-a="skip">${L('Saltar (Espaço)','Skip (Space)')}</button>${u.go>=0?`<button class="btn q" data-a="stop">${L('Cancelar ordem','Cancel order')}</button>`:''}${c&&c.own===u.own?`<button class="btn q" data-a="selcity" data-v="${c.id}">${L('Ver','View')} ${esc(c.name)}</button>`:''}<button class="btn q" data-a="disband">${L('Dissolver','Disband')}</button></div><p class="sub">${L('Clica no mapa para mover. Mover contra inimigos é atacar.','Click the map to move. Moving onto enemies attacks them.')}</p>`:''}`;
+}
+function cityPanel(c){
+ const mine=c.own===G.player,y=cityY(c),need=foodNeed(c),sur=y.f-c.pop*2;
+ let h=`<h2>${esc(c.name)}</h2><div class="sub">${esc(fname(c.own))}${c.cap?' · capital':''}${c.romanized?L(' · povo integrado',' · integrated people'):''}</div>
+ <div class="kv"><span>${L('População','Population')}</span><span>${c.pop}${c.pop>=8&&!c.bld.includes('aqueduto')?L(' (precisa de aqueduto)',' (needs an aqueduct)'):''}</span><span>${L('Comida','Food')}</span><span>${y.f} (${sur>=0?'+':''}${sur})</span><span>${L('Produção','Production')}</span><span>${y.p}</span><span>${L('Ouro','Gold')}</span><span>${y.g}</span><span>${L('Ciência','Science')}</span><span>${y.s}</span></div>
+ <div class="sub" style="margin-top:8px">${L('Crescimento','Growth')} ${c.food}/${need}</div><div class="bar f"><i style="width:${Math.min(100,c.food/need*100)}%"></i></div>`;
+ if(c.bld.length)h+=`<div class="sub">${L('Edifícios','Buildings')}: ${c.bld.map(b=>BT[b].n).join(', ')}</div>`;
+ if(!mine)return h;
+ const cost=buildCost(c.own,c.build),nm=c.build?(c.build.k==='u'?utOf(c.own,c.build.id).n:BT[c.build.id].n):L('nada','nothing'),buy=c.build?Math.max(0,(cost-c.prod)*2):0;
+ h+=`<h3>${L('Em produção','In production')}: ${esc(nm)}</h3>${c.build?`<div class="bar p"><i style="width:${Math.min(100,c.prod/cost*100)}%"></i></div><div class="row" style="margin-top:0"><span class="sub" style="align-self:center;flex:1">${c.prod}/${cost} · ${Math.max(1,Math.ceil((cost-c.prod)/Math.max(1,y.p)))} ${L('turnos','turns')}</span><button class="btn q" data-a="buy" ${buy>G.fac[c.own].gold||!buy?'disabled':''}>${L('Comprar','Buy')} (${buy} ${L('ouro','gold')})</button></div>`:`<p class="sub">${L('Escolhe o que produzir.','Choose what to build.')}</p>`}<h3>${L('Unidades','Units')}</h3><div class="opts">`;
+ for(const k in UT){if(!avail(c.own,k))continue;const s=utOf(c.own,k),on=c.build&&c.build.k==='u'&&c.build.id===k;
+  h+=`<button class="opt${on?' on':''}" data-a="build" data-v="u:${k}" ${k==='colono'&&c.pop<2?'disabled':''}><span>${esc(s.n)}</span><span class="n">${s.c} · ${Math.ceil(s.c/Math.max(1,y.p))}t</span><small>${s.a?L(`Ataque ${s.a} · Defesa ${s.d} · Mov. ${s.m}`,`Attack ${s.a} · Defence ${s.d} · Move ${s.m}`):UDESC[k]}${s.n!==UT[k].n?L(' · unidade única',' · unique unit'):''}</small></button>`}
+ h+=`</div><h3>${L('Edifícios','Buildings')}</h3><div class="opts">`;
+ for(const k in BT){if(!canBuild(c,{k:'b',id:k}))continue;const b=BT[k],co=buildCost(c.own,{k:'b',id:k}),on=c.build&&c.build.k==='b'&&c.build.id===k;
+  h+=`<button class="opt${on?' on':''}" data-a="build" data-v="b:${k}"><span>${b.n}</span><span class="n">${co} · ${Math.ceil(co/Math.max(1,y.p))}t</span><small>${b.d}</small></button>`}
+ return h+'</div>';
+}
+function overPanel(){
+ const P=G.player,cs=citiesOf(P);
+ return `<h2>${esc(fname(P))}</h2><div class="sub">${esc(FD[P].trait||'')}</div>
+ <h3>${L('Cidades','Cities')}</h3><div class="clist">${cs.map(c=>{const y=cityY(c),nm=c.build?(c.build.k==='u'?utOf(P,c.build.id).n:BT[c.build.id].n):L('sem produção','not producing');return `<button class="opt" data-a="selcity" data-v="${c.id}"><span>${esc(c.name)} <span class="sub">${c.pop}</span></span><span class="n">+${y.p} prod.</span><small>${esc(nm)}</small></button>`}).join('')||`<p class="sub">${L('Sem cidades. Usa os colonos para fundar uma.','No cities. Use your settlers to found one.')}</p>`}</div>
+ <h3>${L('Crónica','Chronicle')}</h3><ul class="log">${G.log.slice(0,30).map(l=>`<li><b>${esc(l.y)}</b> ${esc(tx(l.m))}</li>`).join('')}</ul>`;
+}
+function renderSide(){
+ const u=selUnit(),c=selCity();let h=u?unitPanel(u):c?cityPanel(c):overPanel();
+ if(u||c)h+=`<div class="row"><button class="btn q" data-a="desel">${L('Voltar ao reino','Back to the realm')}</button></div>`;
+ $('#side').innerHTML=h;
+}
+function render(){if(!G){$('#adv').innerHTML='';redraw();return}renderTop();renderSide();renderAdv();redraw()}
+function modal(h){$('#mb').innerHTML=h;$('#modal').hidden=false}
+function closeModal(){$('#modal').hidden=true}
+function techModal(){
+ const P=G.player,F=G.fac[P];
+ modal(`<h2>${L('Tecnologia','Technology')}</h2><p class="sub">${L(`Ciência acumulada: ${F.sci}. Escolhe a próxima descoberta; o custo sobe com cada técnica conhecida.`,`Science stored: ${F.sci}. Choose the next discovery; the cost rises with each technology you know.`)}</p><div class="tt">${TECH.map(t=>{const k=has(P,t.id),can=canRes(P,t.id),on=F.res===t.id;return `<button class="opt${on?' on':''}" data-a="res" data-v="${t.id}" ${k||!can?'disabled':''}><span>${t.n}</span><span class="n">${k?L('conhecida','known'):techCost(P,t.id)}</span><small>${t.d}${t.y&&!k&&G.year<t.y?` · ${L('a partir de','from')} ${t.y}`:''}${t.req.length&&!k?` · ${L('requer','requires')} ${t.req.map(r=>TBY[r].n).join(', ')}`:''}</small></button>`}).join('')}</div>`);
+}
+function diploModal(){
+ const P=G.player,pp=power(P);
+ const rows=ALLF.filter(f=>f!==P&&f!=='ind'&&G.fac[f].alive).map(f=>{const w=atWar(P,f);return `<tr><td><span class="chip"><i class="sw" style="background:${FD[f].col}"></i>${esc(fname(f))}${NET.on&&isH(f)?` · ${esc(netName(f))}`:''}</span></td><td class="n">${citiesOf(f).length}</td><td class="n">${Math.round(power(f)/Math.max(1,pp)*100)}%</td><td>${w?L('Guerra','War'):L('Paz','Peace')}</td><td>${w?`<button class="btn q" data-a="peace" data-v="${f}">${L('Propor paz','Propose peace')}</button>`:`<button class="btn r" data-a="war" data-v="${f}">${L('Declarar guerra','Declare war')}</button>`}</td></tr>`}).join('');
+ modal(`<h2>${L('Diplomacia','Diplomacy')}</h2><p class="sub">${L('Força relativa à tua. Os povos independentes podem ser atacados por todos.','Strength relative to yours. Independent peoples can be attacked by anyone.')}</p><div class="scroll"><table><thead><tr><th>${L('Povo','People')}</th><th class="n">${L('Cidades','Cities')}</th><th class="n">${L('Força','Strength')}</th><th>${L('Estado','Status')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`);
+}
+function menuModal(){
+ modal(`<h2>Menu</h2>${NET.on?`<p class="sub">${L('Jogo online: cada turno fica gravado para todos os jogadores.','Online game: every turn is saved for all players.')}</p><div class="row"><button class="btn r" data-a="new">${L('Sair para o ecrã inicial','Back to the start screen')}</button></div>`:`<p class="sub">${L('O jogo é guardado automaticamente no fim de cada turno, neste navegador.','The game saves automatically at the end of each turn, in this browser.')}</p><div class="row"><button class="btn" data-a="save">${L('Guardar agora','Save now')}</button><button class="btn q" data-a="load">${L('Carregar o último','Load the last save')}</button><button class="btn r" data-a="new">${L('Novo jogo','New game')}</button></div>`}
+ <div class="row"><button class="btn q" data-a="lang">${L('Language: English','Língua: Português')}</button></div>
+ <h3 class="cz" style="margin-top:16px">${L('Pontuações','Scores')}</h3><div class="scroll"><table><thead><tr><th>${L('Povo','People')}</th><th class="n">${L('Cidades','Cities')}</th><th class="n">${L('Técnicas','Techs')}</th><th class="n">${L('Pontos','Points')}</th></tr></thead><tbody>${ALLF.filter(f=>f!=='ind'&&G.fac[f].alive).sort((a,b)=>score(b)-score(a)).map(f=>`<tr><td><span class="chip"><i class="sw" style="background:${FD[f].col}"></i>${esc(fname(f))}</span></td><td class="n">${citiesOf(f).length}</td><td class="n">${G.fac[f].tech.length}</td><td class="n">${score(f)}</td></tr>`).join('')}</tbody></table></div>
+ <h3 class="cz" style="margin-top:16px">${L('Terrenos','Terrain')}</h3><div class="scroll"><table><thead><tr><th>${L('Terreno','Terrain')}</th><th class="n">${L('Comida','Food')}</th><th class="n">Prod.</th><th class="n">${L('Ouro','Gold')}</th><th class="n">Mov.</th><th class="n">${L('Defesa','Defence')}</th></tr></thead><tbody>${[1,2,3,4,5,6,7].map(i=>`<tr><td>${TERN[i]}</td><td class="n">${YLD[i][0]}</td><td class="n">${YLD[i][1]}</td><td class="n">${YLD[i][2]}</td><td class="n">${MOVC[i]}</td><td class="n">×${DEFM[i]}</td></tr>`).join('')}</tbody></table></div>`);
+}
+function startScreen(){
+ $('#start').hidden=false;
+ const card=f=>`<button class="pick${f===pick?' on':''}" data-a="pick" data-v="${f}"><span class="cz"><i class="sw" style="background:${FD[f].col}"></i>${trN(FD[f].n)}</span><small>${FD[f].eu?`${L('Chegam em','Arrive in')} ${ARRY[f]}: ${EUL[f]}`:START[f].map(s=>s[0]).join(', ')}</small><small>${FD[f].trait}</small><small>${L('Unidade única','Unique unit')}: ${FD[f].uu.n} (${FD[f].uu.a}/${FD[f].uu.d})</small></button>`;
+ $('#picks').innerHTML=PLAY.filter(f=>!FD[f].eu).map(card).join('')+`<h3 class="grp">${L('Colonizadores europeus (a partida começa em 1492)','European colonizers (the game starts in 1492)')}</h3>`+PLAY.filter(f=>FD[f].eu).map(card).join('');
+ $('#diffs').innerHTML=L([['facil','Fácil','as tuas unidades +30%, menos guerras'],['normal','Normal','sem bónus'],['dificil','Difícil','inimigos +20%']],[['facil','Easy','your units +30%, fewer wars'],['normal','Normal','no bonuses'],['dificil','Hard','enemies +20%']]).map(([k,n,d])=>`<button class="opt${k===diff?' on':''}" style="flex:1 1 150px" data-a="diff" data-v="${k}"><span>${n}</span><small>${d}</small></button>`).join('');
+ const optRow=(L,cur,a)=>L.map(([k,n,d])=>`<button class="opt${k===cur?' on':''}" style="flex:1 1 200px" data-a="${a}" data-v="${k}"><span>${n}</span><small>${d}</small></button>`).join('');
+ const eu=!!FD[pick].eu;
+ $('#eras').innerHTML=optRow(L([['1200','Ano 1200','antes do contacto: Tenochtitlan ainda não existe e Cusco é uma pequena cidade'],['1492','Ano 1492','os impérios asteca e inca no auge; os espanhóis desembarcam no primeiro turno']],[['1200','Year 1200','before contact: Tenochtitlan does not exist yet and Cusco is a small town'],['1492','Year 1492','the Aztec and Inca empires at their height; the Spanish land on the first turn']]),String(eu?1492:era),'era')+(eu?`<p class="sub" style="flex-basis:100%;margin:0">${L('Os europeus só se jogam a partir de 1492.','The Europeans can only be played from 1492.')}</p>`:'');
+ $('#durs').innerHTML=optRow(L([['fim','Até 1750','vitória por conquista ou maior pontuação em 1750, ano do Tratado de Madrid'],['eterna','Busca sem fim do El Dorado','sem data final; tesouros sagrados espalhados pelo mapa (reúne 12 para vencer)']],[['fim','Until 1750','win by conquest or with the highest score in 1750, the year of the Treaty of Madrid'],['eterna','Endless search for El Dorado','no end date; sacred treasures scattered across the map (collect 12 to win)']]),endless?'eterna':'fim','dur');
+ $('#maps').innerHTML=optRow(L([['nevoa','Com nevoeiro','só vês o que exploras'],['revelado','Mapa revelado','vês todo o mapa e todas as unidades (podes mudar durante o jogo)']],[['nevoa','Fog of war','you see only what you explore'],['revelado','Map revealed','you see the whole map and every unit (you can switch during the game)']]),revealOpt?'revelado':'nevoa','mapo');
+ $('#modes').innerHTML=optRow(L([['solo','Sozinho contra o computador','todos os outros povos são jogados pelo computador; o jogo fica guardado neste navegador'],['online','Online com jogadores reais (em desenvolvimento)','cada pessoa escolhe um povo e joga à vez, no seu navegador; os povos que ninguém escolher são jogados pelo computador']],[['solo','Solo against the computer','the computer plays every other people; the game is saved in this browser'],['online','Online with real players (in development)','each person picks a people and plays in turn, in their own browser; the computer plays the peoples nobody picked']]),mode,'mode');
+ $('#goBtn').textContent=L(`Começar: ${trN(FD[pick].n)}`,`Start: ${trN(FD[pick].n)}`);renderLobby();
+ $('#contBtn').hidden=!loadSave();
+ let b=0,bd=1e9;for(const t of T){const d=d2(t,-84,15);if(d<bd){bd=d;b=t.i}}
+ cam.z=minZ()*1.7;center(b);const W=cv.clientWidth;if(W>760)cam.x-=Math.min(640,W*.5)/2;clampCam();
+ redraw();
+}
+function begin(){$('#start').hidden=true;closeModal();render();if(!NET.on)setTimeout(()=>{if(G&&!G.fac[G.player].res)techModal()},50)}
+const MUT=new Set(['end','fort','skip','found','disband','build','buy','war','peace','accept','refuse','res','foundc','sendc','stop']);
+
+function act(a,v){
+ const u=G&&selUnit(),c=G&&selCity();
+ if(G&&NET.on&&MUT.has(a)&&(!myTurn()||G.over)){toast(G.over?L('A partida terminou.','The game is over.'):L(`Não é a tua vez: espera por ${netName(G.cur)}.`,`Not your turn: wait for ${netName(G.cur)}.`));return}
+ switch(a){
+  case 'lang':setLang(LANG==='en'?'pt':'en');break;
+  case 'mode':mode=v;startScreen();break;
+  case 'ncreate':netCreate();break;
+  case 'njoin':netJoin(v);break;
+  case 'nleave':netLeave(v);break;
+  case 'nstart':netStart(v);break;
+  case 'nopen':netOpen(v);break;
+  case 'ndel':netDel(v);break;
+  case 'aiturn':if(NET.on&&NET.host&&G&&!G.over&&!myTurn()){const f=G.cur;for(const k of citiesOf(f))if(!k.build)k.build=aiBuild(k);aiTurn(f);log(()=>L(`Turno de ${fname(f)} jogado pelo computador.`,`${fname(f)}: turn played by the computer.`));endTurn(true)}break;
+  case 'pick':pick=v;startScreen();break;
+  case 'era':era=+v===1492?1492:1200;startScreen();break;
+  case 'diff':diff=v;startScreen();break;
+  case 'dur':endless=v==='eterna';startScreen();break;
+  case 'mapo':revealOpt=v==='revelado';startScreen();break;
+  case 'reveal':if(G){G.reveal=!G.reveal;if(NET.on)NET.rev=G.reveal;updVis();toast(G.reveal?L('Mapa revelado: vês tudo, incluindo as unidades dos outros povos.','Map revealed: you see everything, including other peoples\' units.'):L('Nevoeiro de volta: só vês o que as tuas unidades e cidades veem.','Fog is back: you see only what your units and cities see.'));render()}break;
+  case 'cont2':continueGame();break;
+  case 'look':center(+v);redraw();break;
+  case 'start':newGame(pick);begin();break;
+  case 'cont':{const d=loadSave();if(d){deser(d);begin()}break}
+  case 'close':closeModal();break;
+  case 'zin':zoomAt(1.25);break;
+  case 'zout':zoomAt(.8);break;
+  case 'home':if(G){const k=citiesOf(G.player)[0];if(k)center(k.t);redraw()}break;
+  case 'end':closeModal();endTurn();break;
+  case 'tech':techModal();break;
+  case 'diplo':diploModal();break;
+  case 'menu':menuModal();break;
+  case 'help':helpModal();break;
+  case 'advoff':advOff=true;try{localStorage.setItem('brasilia-adv','off')}catch(e){}render();break;
+  case 'advon':advOff=false;try{localStorage.setItem('brasilia-adv','on')}catch(e){}render();break;
+  case 'foundc':{const k=G.units.find(x=>x.id===+v);if(k){found(k);updVis();nextUnit();render()}break}
+  case 'sendc':{const k=G.units.find(x=>x.id===+v);if(k){k.go=findSite(k);if(k.go>=0){center(k.go);doOrders(k);updVis();toast(L('Os colonos vão a caminho. Quando chegarem, carrega em Fundar cidade.','The settlers are on their way. When they arrive, press Found city.'))}render()}break}
+  case 'selu':{const k=G.units.find(x=>x.id===+v);if(k){sel={k:'u',id:k.id};center(k.t);render()}break}
+  case 'nextu':sel=null;nextUnit();{const k=selUnit();if(k)center(k.t)}render();break;
+  case 'show':center(+v);sel={k:'c',id:CAT[+v]?CAT[+v].id:0};render();break;
+  case 'res':G.fac[G.player].res=v;closeModal();render();break;
+  case 'fort':if(u){u.fort=true;u.go=-1;nextUnit(u);render()}break;
+  case 'skip':if(u){nextUnit(u);if(selUnit()===u)sel=null;render()}break;
+  case 'stop':if(u){u.go=-1;render()}break;
+  case 'found':if(u&&u.type==='colono'){found(u);updVis();render()}break;
+  case 'disband':if(u){kill(u);updVis();nextUnit();render()}break;
+  case 'desel':sel=null;render();break;
+  case 'selcity':{const k=G.cities.find(x=>x.id===+v);if(k){sel={k:'c',id:k.id};center(k.t);render()}break}
+  case 'build':if(c){const[k,id]=v.split(':');const b={k,id};if(!(c.build&&c.build.k===k&&c.build.id===id)){if(c.build&&c.build.k!==k)c.prod=Math.floor(c.prod*.5);c.build=b}render()}break;
+  case 'buy':if(c&&c.build){const cost=buildCost(c.own,c.build),need=(cost-c.prod)*2;if(need>0&&need<=G.fac[c.own].gold){G.fac[c.own].gold-=need;c.prod=cost;toast(L('Pago. Fica pronto no fim do turno.','Paid. It will be ready at the end of the turn.'));render()}}break;
+  case 'war':G.war[key(G.player,v)]=G.turn;{const p=G.player;log(()=>L(`Guerra declarada por ${fname(p)} a ${fname(v)}.`,`${fname(p)} declare war on the ${fname(v)}.`))}if(v==='pac')excom(G.player);diploModal();render();break;
+  case 'peace':if(isH(v)){const s=G.player+'>'+v;if(!G.props.includes(s))G.props.push(s);toast(L(`Proposta de paz enviada a ${netName(v)}: vai vê-la no seu turno.`,`Peace proposal sent to ${netName(v)}: they will see it on their turn.`));diploModal();break}{const k=key(G.player,v),wt=G.turn-(G.war[k]||0),ok=power(v)<power(G.player)*(v==='pac'?1.6:1.0)||(wt>(v==='pac'?4:12)&&R()<.5);if(ok){delete G.war[k];const p=G.player;log(()=>L(`Paz assinada entre ${fname(p)} e ${fname(v)}.`,`Peace signed between ${fname(p)} and ${fname(v)}.`));toast(L(`Paz aceite: ${fname(v)}.`,`Peace accepted: ${fname(v)}.`))}else toast(L(`Paz recusada: ${fname(v)}.`,`Peace refused: ${fname(v)}.`));diploModal();render();break}
+  case 'accept':{delete G.war[key(G.player,v)];G.props=G.props.filter(s=>s!==v+'>'+G.player&&s!==G.player+'>'+v);const p=G.player;log(()=>L(`Paz assinada entre ${fname(p)} e ${fname(v)}.`,`Peace signed between ${fname(p)} and ${fname(v)}.`));showNews();render();break}
+  case 'refuse':G.props=G.props.filter(s=>s!==v+'>'+G.player);showNews();break;
+  case 'save':try{localStorage.setItem(SAVEK,JSON.stringify(ser()));toast(L('Jogo guardado.','Game saved.'))}catch(e){toast(L('Este navegador não deixa guardar.','This browser does not allow saving.'))}break;
+  case 'load':{const d=loadSave();if(d){deser(d);closeModal();render();toast(L('Jogo carregado.','Game loaded.'))}else toast(L('Não há jogo guardado.','There is no saved game.'));break}
+  case 'new':if(NET.on){netClose();mode='online'}G=null;sel=null;closeModal();startScreen();break;
+ }
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b.dataset.a,b.dataset.v)});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+
+function tileAt(px,py){const wx=(px+cam.x)/cam.z,wy=(py+cam.y)/cam.z,r=Math.round((wy-S)/(1.5*S));let b=-1,bd=1e9;for(let rr=r-1;rr<=r+1;rr++){if(rr<0||rr>=ROWS)continue;const c=Math.round((wx-SQ3*S/2)/(SQ3*S)-.5*(rr&1));for(let cc=c-1;cc<=c+1;cc++){if(cc<0||cc>=COLS)continue;const t=T[rr*COLS+cc],d=(t.x-wx)**2+(t.y-wy)**2;if(d<bd){bd=d;b=t.i}}}return b}
+function clickTile(i){
+ if(!G||G.over==='lose'||i<0)return;
+ const su=selUnit(),ou=VIS[i]?OCC[i]:null;
+ if(myTurn()&&!G.over&&su&&su.own===G.player&&i!==su.t&&!(ou&&ou.own===G.player)){
+  if(hd(su.t,i)===1&&isMil(su)&&su.mv>0&&ou&&atWar(su.own,ou.own)&&isMil(ou)){const{ed,ea}=preview(su,i);if(ea>=su.hp&&ed<ou.hp&&pendAtk!==i){pendAtk=i;toast(L(`Arriscado: a tua unidade pode morrer (perde ~${ea}, tem ${su.hp}). Clica outra vez para atacar.`,`Risky: your unit may die (loses ~${ea}, has ${su.hp}). Click again to attack.`));return}}
+  pendAtk=-1;
+  if(su.mv<=0){su.go=i;toast(L('Sem movimento: a ordem segue no próximo turno.','No movement left: the order carries on next turn.'));render();return}
+  su.go=i;su.fort=false;doOrders(su);updVis();
+  if(!G.units.includes(su)||su.mv<=0)nextUnit(su);render();return;
+ }
+ const u=OCC[i],c=CAT[i];
+ if(su&&i===su.t){sel=c&&c.own===G.player?{k:'c',id:c.id}:null}
+ else if(u&&VIS[i])sel={k:'u',id:u.id};
+ else if(c&&isSeen(i))sel={k:'c',id:c.id};
+ else sel=null;
+ render();
+}
+function hint(i){
+ const h=$('#hint');if(!G||i<0||!isSeen(i)){h.textContent='';return}
+ const t=T[i],y=YLD[t.ter],o=OWN[i],su=selUnit();let s=`${TERN[t.ter]}`;
+ if(t.ter!==DEEP)s+=L(` · ${y[0]} comida, ${y[1]} produção, ${y[2]} ouro`,` · ${y[0]} food, ${y[1]} production, ${y[2]} gold`);
+ if(o)s+=L(` · território de ${fname(o)}`,` · territory of the ${fname(o)}`);
+ const e=VIS[i]?OCC[i]:null,c=CAT[i];
+ if(e)s+=` · ${ut(e).n} (${fname(e.own)}, ${e.hp}/10)`;
+ const rl=relAt(i);if(rl)s+=L(` · tesouro: ${relTx(rl.n)} (leva uma unidade até aqui: +2 ouro e +1 ciência por turno)`,` · treasure: ${relTx(rl.n)} (move a unit here: +2 gold and +1 science per turn)`);
+ if(su&&su.own===G.player&&hd(su.t,i)===1&&isMil(su)&&((e&&e.own!==su.own)||(!e&&c&&c.own!==su.own))){const o2=e?e.own:c.own;if(!atWar(su.own,o2))s+=L(' · em paz',' · at peace');else if(e&&isMil(e)){const{ed,ea}=preview(su,i);s+=L(` · atacar: inimigo perde ~${ed} de ${e.hp}, tu perdes ~${ea} de ${su.hp}${ed>=e.hp?' (destróis a unidade)':ea>=su.hp?' (arriscado)':''}`,` · attack: enemy loses ~${ed} of ${e.hp}, you lose ~${ea} of ${su.hp}${ed>=e.hp?' (you destroy the unit)':ea>=su.hp?' (risky)':''}`)}else s+=c&&!e?L(' · entrar e conquistar a cidade',' · enter and take the city'):L(' · capturar',' · capture')}
+ if(su&&su.own===G.player&&i!==su.t&&!(e&&e.own===G.player)&&!(hd(su.t,i)===1&&(e||(c&&c.own!==su.own)))){const p=findPath(su,i);if(p&&p.length){const n=pathTurns(su,p);s+=n===0?L(' · clica para mover já',' · click to move now'):L(` · chega em ${n+1} turnos`,` · arrives in ${n+1} turns`)}else if(t.ter!==DEEP)s+=L(' · inacessível',' · unreachable')}
+ h.textContent=s;
+}
+function pathTurns(u,p){let mv=u.mv,turn=0;for(const j of p){if(mv<=0){turn++;mv=ut(u).m}mv-=enterCost(u.own,j)}return turn}
+function reach(u){const f=u.own,best=new Map([[u.t,u.mv]]),q=[u.t];
+ while(q.length){const a=q.shift(),m=best.get(a);if(m<=0)continue;
+  for(const[,j]of NB[a]){const c=enterCost(f,j);if(c===Infinity||OCC[j])continue;const ct=CAT[j];if(ct&&ct.own!==f)continue;const r=Math.max(0,m-c);if(!best.has(j)||best.get(j)<r){best.set(j,r);q.push(j)}}}
+ best.delete(u.t);return best}
+function goalCity(){const P=G.player,mine=citiesOf(P);if(!mine.length)return null;let b=null,bd=1e9;
+ for(const c of G.cities){if(c.own===P||!isSeen(c.t)||!atWar(P,c.own))continue;for(const m of mine){const d=hd(m.t,c.t)+(c.own==='ind'?0:3);if(d<bd){bd=d;b=c}}}return b}
+function advice(){
+ if(NET.on&&!myTurn())return{t:L(`Vez de <b>${esc(netName(G.cur))}</b> (${esc(fname(G.cur))}). Podes explorar o mapa; ele atualiza-se sozinho quando o turno terminar.${NET.host?' Se esse jogador não puder jogar, o computador pode jogar este turno por ele.':''}`,`<b>${esc(netName(G.cur))}</b>'s turn (${esc(fname(G.cur))}). You can explore the map; it updates by itself when the turn ends.${NET.host?' If that player cannot play, the computer can play this turn for them.':''}`),a:NET.host?'aiturn':'',v:'',l:L('Jogar este turno pelo computador','Let the computer play this turn')};
+ const P=G.player,cs=citiesOf(P),us=unitsOf(P);
+ const col=us.find(u=>u.type==='colono'&&u.mv>0&&u.go<0);
+ if(col){if(siteOk(col.t,P))return{t:L('Os teus <b>colonos</b> (ficha com uma casa) estão num bom local. Funda aqui uma nova cidade.','Your <b>settlers</b> (the token with a house) are on a good site. Found a new city here.'),a:'foundc',v:col.id,l:L('Fundar cidade aqui','Found city here')};
+  const st=findSite(col);if(st>=0)return{t:L(`Os teus <b>colonos</b> (ficha com uma casa) estão perto demais de outra cidade (é preciso pelo menos 3 casas de distância). Há um bom local a ${hd(col.t,st)} casas.`,`Your <b>settlers</b> (the token with a house) are too close to another city (cities need at least 3 hexes between them). There is a good site ${hd(col.t,st)} hexes away.`),a:'sendc',v:col.id,l:L('Enviar para lá','Send them there')};}
+ const idle=cs.find(c=>!c.build);
+ if(idle)return{t:L(`<b>${esc(idle.name)}</b> não está a produzir nada. Abre a cidade e escolhe uma unidade ou um edifício na lista.`,`<b>${esc(idle.name)}</b> is not producing anything. Open the city and choose a unit or building from the list.`),a:'selcity',v:idle.id,l:L('Abrir ','Open ')+idle.name};
+ if(!G.fac[P].res&&TECH.some(t=>canRes(P,t.id)))return{t:L('Nenhuma tecnologia em investigação. Escolhe uma: desbloqueia unidades e edifícios.','No technology is being researched. Choose one: technologies unlock units and buildings.'),a:'tech',l:L('Escolher tecnologia','Choose technology')};
+ const w=waiting();
+ if(w.length)return{t:L(`<b>${w.length}</b> unidade${w.length>1?'s':''} à espera de ordens (ponto branco na ficha). Com uma selecionada, clica numa casa <b>iluminada</b> para mover, numa casa com <b>contorno vermelho</b> para atacar, ou carrega em <b>Fortificar</b>.`,`<b>${w.length}</b> unit${w.length>1?'s':''} waiting for orders (white dot on the token). With one selected, click a <b>highlighted</b> hex to move, a hex with a <b>red outline</b> to attack, or press <b>Fortify</b>.`),a:'nextu',l:L('Próxima unidade','Next unit')};
+ if(G.relics&&G.relics.length){let rb=null,rd=1e9;for(const r of G.relics){if(!isSeen(r.t))continue;for(const m of us){const d=hd(m.t,r.t);if(d<rd){rd=d;rb=r}}}
+  if(rb&&rd<=8)return{t:L(`Tudo pronto: carrega em <b>Terminar turno</b> (Enter). Há um <b>tesouro</b> (sol dourado) a ${rd} casa${rd>1?'s':''} de uma unidade tua: ${esc(relTx(rb.n))}. Leva lá uma unidade para o recolher.`,`All set: press <b>End turn</b> (Enter). There is a <b>treasure</b> (gold sun) ${rd} hex${rd>1?'es':''} from one of your units: ${esc(relTx(rb.n))}. Move a unit there to collect it.`),a:'look',v:rb.t,l:L('Ver tesouro','View treasure')}}
+ const g=goalCity();
+ return{t:L(`Tudo pronto: carrega em <b>Terminar turno</b> (Enter).${g?` Próximo objetivo: conquistar <b>${esc(g.name)}</b>. Junta 2 ou 3 unidades de ataque ao lado e ataca primeiro com as mais fortes: cada ataque enfraquece o defensor.`:''}`,`All set: press <b>End turn</b> (Enter).${g?` Next goal: take <b>${esc(g.name)}</b>. Gather 2 or 3 attack units next to it and attack with the strongest first: every attack weakens the defender.`:''}`),a:g?'show':'',v:g?g.t:'',l:L('Ver objetivo','View goal')};
+}
+function renderAdv(){const el=$('#adv');if(!G||G.over){el.innerHTML='';return}
+ if(advOff){el.innerHTML=`<button class="mini" data-a="advon">${L('Mostrar guia','Show guide')}</button>`;return}
+ const a=advice();el.innerHTML=`<div class="box"><span class="t">${a.t}</span>${a.a?`<button class="btn" data-a="${a.a}" data-v="${a.v}">${esc(a.l)}</button>`:''}<button class="lk" data-a="advoff">${L('Esconder','Hide')}</button></div>`}
+function setLang(l){
+ LANG=l;try{localStorage.setItem('brasilia-lang',l)}catch(e){}
+ langAttrs();
+ if(!$('#start').hidden)startScreen();
+ if(G){closeModal();render();hint(hover)}
+}
+function langAttrs(){
+ if(document.documentElement)document.documentElement.lang=LANG;
+ const at=(id,k,v)=>{const e=$(id);if(e&&e.setAttribute)e.setAttribute(k,v)};
+ at('#zinB','aria-label',L('Aproximar','Zoom in'));at('#zoutB','aria-label',L('Afastar','Zoom out'));at('#homeB','aria-label',L('Centrar na capital','Centre on the capital'));
+ at('#closeB','aria-label',L('Fechar','Close'));at('#nname','aria-label',L('O teu nome','Your name'));at('#nname','placeholder',L('O teu nome','Your name'));
+ at('#revB','title',L('Tecla M','M key'));
+}
+function helpModal(){
+ if(LANG==='en')return helpModalEn();
+ modal(`<h2>Como se joga</h2>
+ <p><b>Objetivo:</b> controlar 40% de todas as cidades do mapa (pelo menos 15), ou ter a maior pontuação no ano 1750. Cada turno são 5 anos.${G&&G.endless?` Nesta partida a busca do El Dorado não acaba: não há data final${G.noWin?'':`, e também vences ao reunir ${RELWIN} tesouros`}.`:''}</p>
+ <p><b>Tesouros</b> (só na busca sem fim do El Dorado): sóis dourados no mapa. Leva qualquer unidade até lá para o recolher: cada tesouro dá +2 ouro, +1 ciência por turno e pontos. Quem conquista uma capital leva metade dos tesouros desse povo.</p>
+ <p><b>Oráculo de Pachacamac:</b> o santuário da costa do Peru não declara guerras. De 50 em 50 anos os seus sacerdotes abençoam o povo nativo em paz com ele que mais tesouros tiver (ouro e uma unidade). Quem o ataca é amaldiçoado e outros povos nativos podem declarar-lhe guerra.</p>
+ <p><b>Os europeus</b> chegam a partir de 1492 com cavalos, aço e pólvora, e recebem reforços do Velho Mundo a cada 30 anos. As epidemias que trazem tiram população às cidades nativas. Os povos nativos podem investigar Cavalos a partir de 1520 e Pólvora a partir de 1540.</p>
+ <p><b>Revelar mapa</b> (botão no topo ou tecla M): mostra todo o mapa e as unidades de todos; carrega outra vez para voltar ao nevoeiro.</p>
+ <h3 class="cz" style="margin-top:14px">Em cada turno</h3>
+ <ol><li><b>Cidades:</b> cada cidade produz uma coisa de cada vez. Clica numa cidade (ou na lista do painel) e escolhe uma unidade ou edifício.</li>
+ <li><b>Unidades:</b> seleciona uma unidade; as casas iluminadas são onde ela chega neste turno. Clica num destino para mover (destinos longe seguem nos turnos seguintes).</li>
+ <li><b>Atacar:</b> as casas com contorno vermelho têm inimigos atacáveis. Passa o rato por cima para ver o dano previsto. Cada ataque tira vida aos dois lados; uma unidade só morre quando chega a 0, por isso ataca várias vezes ou com várias unidades. Unidades paradas recuperam vida, mais depressa dentro das tuas cidades. Uma cidade sem defensor é conquistada ao entrar nela.</li>
+ <li><b>Terminar turno</b> (Enter): as cidades crescem, produzem, e os outros povos jogam.</li></ol>
+ <p>O guia no topo do mapa diz sempre o próximo passo.</p>
+ <h3 class="cz" style="margin-top:14px">Símbolos no mapa</h3>
+ <div class="leg">
+ <span><i style="background:${FD[G?G.player:'mex'].col}"></i></span><span>Ficha redonda: uma unidade, na cor do seu povo. O desenho indica o tipo (casa = colonos, maça = guerreiros, lança, arco, setas = corredores, escudo = elite, escada = sapadores, ferradura = cavalaria, arcabuz, roda = canhões).</span>
+ <span><i style="background:#fff;width:12px;height:12px"></i></span><span>Ponto branco na ficha: a unidade ainda espera ordens neste turno.</span>
+ <span><i style="background:transparent;border-color:#f3e9d2;border-top-color:transparent"></i></span><span>Arco claro por baixo da ficha: unidade fortificada (+25% defesa).</span>
+ <span><i style="border-radius:3px;background:#a49d90"></i></span><span>Pirâmide em degraus: cidade nativa; edifício com ameias: cidade europeia. O número é a população; contorno claro = muralhas; ponto claro = capital. Cinzento = povo independente.</span>
+ <span><i style="border-radius:3px;background:transparent;border-color:#ff4b3e"></i></span><span>Contorno vermelho: inimigo que a unidade selecionada pode atacar.</span>
+ <span><i style="background:#f4c542"></i></span><span>Sol dourado: tesouro sagrado por recolher.</span>
+ </div>
+ <h3 class="cz" style="margin-top:14px">Dicas</h3>
+ <ul><li>As cidades crescem com comida; prados e costa dão comida, colinas e florestas produção.</li>
+ <li>Colinas, florestas e montanhas dão bónus de defesa. Fortifica as unidades que guardam fronteiras.</li>
+ <li>Deixa sempre uma unidade dentro de cada cidade: uma cidade vazia é conquistada sem combate.</li>
+ <li>Para atravessar o mar perto da costa precisas de Canoas oceânicas; para o mar alto (Rapa Nui, Galápagos) precisas de Navegação oceânica.</li>
+ <li>Os lanceiros têm +50% contra cavalaria: são a melhor defesa contra os conquistadores.</li></ul>
+ <p class="sub">Teclas: Enter termina o turno, Espaço salta a unidade, F fortifica, B funda cidade, Esc cancela a seleção, setas e +/− movem e aproximam o mapa.</p>`);
+}
+function helpModalEn(){
+ modal(`<h2>How to play</h2>
+ <p><b>Goal:</b> control 40% of all the cities on the map (at least 15), or have the highest score in the year 1750. Each turn is 5 years.${G&&G.endless?` In this game the search for El Dorado never ends: there is no end date${G.noWin?'':`, and you also win by collecting ${RELWIN} treasures`}.`:''}</p>
+ <p><b>Treasures</b> (endless search for El Dorado only): gold suns on the map. Move any unit onto one to collect it: each treasure gives +2 gold, +1 science per turn and points. Whoever takes a capital carries off half of that people's treasures.</p>
+ <p><b>Oracle of Pachacamac:</b> the shrine on the Peruvian coast never declares war. Every 50 years its priests bless the native people at peace with it that holds the most treasures (gold and a unit). Whoever attacks it is cursed, and other native peoples may declare war on them.</p>
+ <p><b>The Europeans</b> arrive from 1492 with horses, steel and gunpowder, and receive reinforcements from the Old World every 30 years. The epidemics they bring cost native cities population. Native peoples can research Horses from 1520 and Gunpowder from 1540.</p>
+ <p><b>Reveal map</b> (button at the top or M key): shows the whole map and everyone's units; press again to bring back the fog.</p>
+ <h3 class="cz" style="margin-top:14px">Each turn</h3>
+ <ol><li><b>Cities:</b> each city builds one thing at a time. Click a city (or pick it in the panel's list) and choose a unit or building.</li>
+ <li><b>Units:</b> select a unit; the highlighted hexes are where it can get to this turn. Click a destination to move (distant destinations carry on over the next turns).</li>
+ <li><b>Attack:</b> hexes with a red outline hold enemies you can attack. Hover over them to see the expected damage. Every attack costs both sides health; a unit dies only when it reaches 0, so attack several times or with several units. Units that stay put recover health, faster inside your cities. A city with no defender is taken by moving into it.</li>
+ <li><b>End turn</b> (Enter): cities grow and build, and the other peoples play.</li></ol>
+ <p>The guide at the top of the map always tells you the next step.</p>
+ <h3 class="cz" style="margin-top:14px">Map symbols</h3>
+ <div class="leg">
+ <span><i style="background:${FD[G?G.player:'mex'].col}"></i></span><span>Round token: a unit, in its people's colour. The drawing shows its type (house = settlers, club = warriors, spear, bow, chevrons = runners, shield = elite, ladder = sappers, horseshoe = cavalry, arquebus, wheel = cannons).</span>
+ <span><i style="background:#fff;width:12px;height:12px"></i></span><span>White dot on the token: the unit is still waiting for orders this turn.</span>
+ <span><i style="background:transparent;border-color:#f3e9d2;border-top-color:transparent"></i></span><span>Pale arc under the token: fortified unit (+25% defence).</span>
+ <span><i style="border-radius:3px;background:#a49d90"></i></span><span>Stepped pyramid: a native city; building with battlements: a European city. The number is its population; pale outline = walls; pale dot = capital. Grey = independent people.</span>
+ <span><i style="border-radius:3px;background:transparent;border-color:#ff4b3e"></i></span><span>Red outline: an enemy the selected unit can attack.</span>
+ <span><i style="background:#f4c542"></i></span><span>Gold sun: a sacred treasure waiting to be collected.</span>
+ </div>
+ <h3 class="cz" style="margin-top:14px">Tips</h3>
+ <ul><li>Cities grow with food; grassland and coast give food, hills and forests give production.</li>
+ <li>Hills, forests and mountains give a defence bonus. Fortify the units that guard your borders.</li>
+ <li>Always keep a unit inside every city: an empty city is taken without a fight.</li>
+ <li>To cross the sea near the coast you need Ocean canoes; for the open sea (Rapa Nui, the Galápagos) you need Ocean navigation.</li>
+ <li>Spearmen get +50% against cavalry: they are the best defence against the conquistadors.</li></ul>
+ <p class="sub">Keys: Enter ends the turn, Space skips a unit, F fortifies, B founds a city, M reveals the map, Esc clears the selection, arrows and +/− move and zoom the map.</p>`);
+}
+/* pan, zoom, pinch */
+const ptr=new Map();let drag=null,pinch=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptr.size===1)drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,moved:false};else if(ptr.size===2){const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:cam.z};drag=null}});
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();
+ if(ptr.has(e.pointerId))ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pinch&&ptr.size===2){const[a,b]=[...ptr.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt(pinch.z*d/pinch.d/cam.z,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);return}
+ if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>6)drag.moved=true;if(drag.moved){cam.x=drag.cx-dx;cam.y=drag.cy-dy;clampCam();redraw()}return}
+ const i=tileAt(e.clientX-r.left,e.clientY-r.top);if(i!==hover){hover=i;hint(i);if(selUnit())redraw()}});
+cv.addEventListener('pointerup',e=>{const r=cv.getBoundingClientRect();ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(drag&&!drag.moved&&e.button===0)clickTile(tileAt(e.clientX-r.left,e.clientY-r.top));drag=null});
+cv.addEventListener('pointercancel',e=>{ptr.delete(e.pointerId);drag=null;pinch=null});
+cv.addEventListener('pointerleave',()=>{hover=-1;hint(-1);redraw()});
+function zoomAt(f,px,py){const W=cv.clientWidth,H=cv.clientHeight;px=px??W/2;py=py??H/2;const wx=(px+cam.x)/cam.z,wy=(py+cam.y)/cam.z;cam.z*=f;clampCam();cam.x=wx*cam.z-px;cam.y=wy*cam.z-py;clampCam();redraw()}
+cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+document.addEventListener('keydown',e=>{
+ if(!G||!$('#start').hidden||e.target.closest('input,textarea'))return;
+ if(!$('#modal').hidden){if(e.key==='Escape')closeModal();return}
+ const k=e.key;const pan=(dx,dy)=>{cam.x+=dx;cam.y+=dy;clampCam();redraw()};
+ if(k==='Enter'){e.preventDefault();endTurn()}
+ else if(k===' '){e.preventDefault();act('skip')}
+ else if(k==='f'||k==='F')act('fort');
+ else if(k==='b'||k==='B')act('found');
+ else if(k==='m'||k==='M')act('reveal');
+ else if(k==='Escape'){sel=null;render()}
+ else if(k==='ArrowLeft')pan(-80,0);else if(k==='ArrowRight')pan(80,0);else if(k==='ArrowUp')pan(0,-80);else if(k==='ArrowDown')pan(0,80);
+ else if(k==='+'||k==='=')zoomAt(1.2);else if(k==='-')zoomAt(1/1.2);
+});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>redraw());
+
+/* ---------- boot ---------- */
+window.claude?.hot?.snapshot?.(()=>G&&!NET.on?{g:ser()}:{});
+langAttrs();
+const boot=d=>{resize();if(d&&d.g){try{deser(d.g);begin();return}catch(e){}}startScreen()};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+netInit();
+window.__bra={setLang,get LANG(){return LANG},NET,netInit,newGame:(id,hs)=>newGame(id,hs),endTurn,continueGame,checkEnd,setOpt:(e,r,y)=>{endless=e;revealOpt=r;if(y)era=y},ser:()=>ser(),deser:d=>deser(d),get G(){return G},T,aiTurn,PLAY,START,FD,ui:{clickTile,hint,helpModal,draw,advice,reach,act,nextUnit,selUnit}};
+}
+</script>
+</body>
+</html>
