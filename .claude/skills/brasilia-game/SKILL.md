@@ -72,5 +72,5 @@ node $S/net-test.js index.html                            # two simulated online
 ## Publishing
 
 - **claude.ai artifact:** published as the artifact titled "Brasilia" (find it with `list_artifacts`; its slug starts with `21db6c86`). Online mode needs the `db` and `user` capabilities; keep them declared when republishing. If `publish_files` refuses `index.html` with a "more than one hard link" error, copy it to `dist/index.html`, publish that copy, then delete `dist/`.
-- **Git:** the folder is not a git repository yet. Initialize, commit or push only when the user asks.
+- **GitHub:** the remote is `https://github.com/reguengos/brasilia`, branch `main`, served by GitHub Pages from the branch root at `https://reguengos.github.io/brasilia/` (solo mode only). Commit and push only when the user asks.
 - **Static hosting:** serve `index.html` as it is. Solo mode works anywhere; online mode only on claude.ai.

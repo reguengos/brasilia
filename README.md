@@ -16,6 +16,7 @@ You lead one people through five and a half centuries: the Mexica found Tenochti
 
 ### Play now
 
+- **On GitHub Pages** (solo only): `https://reguengos.github.io/brasilia/`
 - **Locally:** download `index.html` and open it in any modern browser.
 - **On claude.ai:** the published artifact also has online mode.
 
@@ -99,6 +100,7 @@ Conduzes um povo ao longo de cinco séculos e meio: os Mexicas fundam Tenochtitl
 
 ### Jogar já
 
+- **No GitHub Pages** (só modo sozinho): `https://reguengos.github.io/brasilia/`
 - **No computador:** descarrega o `index.html` e abre-o em qualquer navegador moderno.
 - **No claude.ai:** o artefacto publicado tem também o modo online.
 
