@@ -1253,7 +1253,7 @@ function lum(h){const n=parseInt(h.slice(1),16);return((n>>16)*.3+((n>>8)&255)*.
 let PREV=null;
 function prevCities(){if(PREV)return PREV;PREV=[];for(const f in START)for(const[n,lon,lat]of START[f]){let b=0,bd=1e9;for(const t of T){if(!t.land)continue;const d=d2(t,lon,lat);if(d<bd){bd=d;b=t.i}}PREV.push({name:n,own:f,t:b,pop:2,bld:[],cap:false})}return PREV}
 function center(t){const W=cv.clientWidth||800,H=cv.clientHeight||600;cam.x=T[t].x*cam.z-W/2;cam.y=T[t].y*cam.z-H/2;clampCam()}
-function minZ(){const W=cv.clientWidth||800,H=cv.clientHeight||600;return Math.min(W/(SQ3*S*(COLS+.5)),H/(1.5*S*ROWS+S))*.98}
+function minZ(){const W=cv.clientWidth||800,H=cv.clientHeight||600;return Math.max(W/(SQ3*S*(COLS+.5)),H/(1.5*S*ROWS+S))}
 function clampCam(){const W=cv.clientWidth||800,H=cv.clientHeight||600;cam.z=Math.min(220,Math.max(minZ(),cam.z));const mw=(SQ3*S*(COLS+.5))*cam.z,mh=(1.5*S*ROWS+S)*cam.z;cam.x=Math.max(Math.min(cam.x,mw-W),Math.min(0,mw-W));cam.y=Math.max(Math.min(cam.y,mh-H),Math.min(0,mh-H));if(mw<W)cam.x=(mw-W)/2;if(mh<H)cam.y=(mh-H)/2}
 function details(t,x,y,s){
  if(s<8)return;const k=s/20;
@@ -1444,7 +1444,7 @@ function startScreen(){
  $('#goBtn').textContent=L(`Começar: ${trN(FD[pick].n)}`,`Start: ${trN(FD[pick].n)}`);renderLobby();
  $('#contBtn').hidden=!loadSave();
  let b=0,bd=1e9;for(const t of T){const d=d2(t,-84,15);if(d<bd){bd=d;b=t.i}}
- cam.z=minZ()*1.7;center(b);const W=cv.clientWidth;if(W>760)cam.x-=Math.min(640,W*.5)/2;clampCam();
+ cam.z=minZ()*1.2;center(b);const W=cv.clientWidth;if(W>760)cam.x-=Math.min(640,W*.5)/2;clampCam();
  redraw();
 }
 function begin(){$('#start').hidden=true;closeModal();render();if(!NET.on)setTimeout(()=>{if(G&&!G.fac[G.player].res)techModal()},50)}
